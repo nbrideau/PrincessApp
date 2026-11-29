@@ -1,4 +1,4 @@
-﻿// Caches the app shell so it opens instantly (and shows the schedule offline),
+// Caches the app shell so it opens instantly (and shows the schedule offline),
 // and shows leave-time push reminders sent by netlify/functions/send-reminders.mjs.
 // Bump VERSION whenever index.html changes so phones pick up the update.
 const VERSION = 'pfp-v7';

@@ -1,4 +1,4 @@
-﻿# TODO
+# TODO
 
 ## Soon
 - [ ] **Update `SEASONS` for 2027** when GNB posts the spring notice, usually March or April (see README, "Schedule data").

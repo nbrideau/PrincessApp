@@ -1,4 +1,4 @@
-﻿// Scheduled every minute: push any reminder that is due, then delete it.
+// Scheduled every minute: push any reminder that is due, then delete it.
 // Needs env vars VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY (see README).
 import { getStore } from '@netlify/blobs';
 import * as webpush from 'web-push';
