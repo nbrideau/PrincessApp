@@ -1,6 +1,6 @@
 {
   "name": "princess-ferry-planner",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "Can you make the next Peninsula Princess ferry? Drive time, departures, Gondola Point alternative and leave-time push reminders.",

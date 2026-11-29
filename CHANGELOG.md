@@ -1,5 +1,10 @@
 ﻿# Changelog
 
+## 1.2.0 (2026-11-29)
+
+- Location is found automatically when the app opens. The last known spot shows instantly while GPS updates, and GPS restarts when you come back to the app after a while.
+- If you last chose a searched address, the app keeps using it. If location is blocked, it doesn't keep asking.
+
 ## 1.1.2 (2026-11-29)
 
 - Extra bottom padding so Netlify's floating badge no longer covers the Victoria signature.

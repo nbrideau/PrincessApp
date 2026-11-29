@@ -385,14 +385,28 @@ function gpBack(g,f){const k=g+f;if(gpLeg[k]!=null)return gpLeg[k];gpLeg[k]=hav(
 // ---- location ----
 function setOrigin(o){origin=o;store.set('origin',o.src==='gps'?null:o);$('fromLbl').textContent=(o.src==='gps'?'Your location (±'+Math.round(o.acc||0)+' m)':o.label);
   if(!routes||hav(routes.o,o)>0.15||Date.now()-routes.at>3e5)route();else render()}
-$('gps').onclick=()=>{
+// GPS starts automatically on open unless the person last chose a searched address.
+let lastFixAt=0;
+function startGps(auto){
   if(!navigator.geolocation){$('fromLbl').textContent='Location isn’t available in this browser. Search for an address instead.';return}
-  $('fromLbl').textContent='Finding you…';
+  store.set('mode','gps');
+  if(!origin||origin.src!=='gps')$('fromLbl').textContent='Finding you…';
   if(watchId!=null)navigator.geolocation.clearWatch(watchId);
-  watchId=navigator.geolocation.watchPosition(p=>setOrigin({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,src:'gps'}),
-    e=>{$('fromLbl').textContent=e.code===1?'Location permission was denied. Allow it in your browser settings, or search an address.':'Couldn’t get your location ('+e.message+'). Try searching instead.'},
+  watchId=navigator.geolocation.watchPosition(p=>{lastFixAt=Date.now();const o={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,src:'gps'};
+      store.set('lastFix',{...o,t:lastFixAt});setOrigin(o)},
+    e=>{if(origin&&origin.src==='gps'&&e.code!==1)return; // keep the last fix on a brief timeout
+      $('fromLbl').textContent=e.code===1?(auto?'Tap Use my location to allow location, or search an address.':'Location permission was denied. Allow it in your phone’s settings, or search an address.'):'Couldn’t get your location ('+e.message+'). Try again or search an address.'},
     {enableHighAccuracy:true,maximumAge:30000,timeout:20000});
-};
+}
+$('gps').onclick=()=>startGps(false);
+async function autoStart(){
+  if(store.get('mode','gps')==='search'&&origin){$('fromLbl').textContent=origin.label;route();return}
+  try{if(navigator.permissions&&(await navigator.permissions.query({name:'geolocation'})).state==='denied'){
+    $('fromLbl').textContent='Location is blocked for this app. Allow it in your phone’s settings, or search an address.';if(origin)route();return}}catch(e){}
+  const f=store.get('lastFix',null); // show the last known spot instantly while GPS warms up
+  if(f&&Date.now()-f.t<30*6e4){setOrigin({lat:f.lat,lon:f.lon,acc:f.acc,src:'gps'});$('fromLbl').textContent='Updating your location…'}
+  startGps(true);
+}
 async function search(q,list,pick){
   list.innerHTML='<li class="hint" style="padding:10px 12px">Searching…</li>';
   try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=ca&viewbox=-66.6,45.7,-65.5,45.0&q='+encodeURIComponent(q));
@@ -402,7 +416,7 @@ async function search(q,list,pick){
   }catch(e){list.innerHTML='<li class="hint" style="padding:10px 12px">Search failed. Check your connection.</li>'}
 }
 const bindSearch=(inp,btn,list,pick)=>{const go=()=>{const q=$(inp).value.trim();if(q)search(q,$(list),pick)};$(btn).onclick=go;$(inp).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}};
-bindSearch('fromQ','fromGo','fromRes',o=>{if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}setOrigin(o)});
+bindSearch('fromQ','fromGo','fromRes',o=>{if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}store.set('mode','search');setOrigin(o)});
 bindSearch('toQ','toGo','toRes',o=>{dest=o;store.set('dest',o);$('toLbl').textContent=o.label;routes=null;route()});
 $('toClr').onclick=()=>{dest=null;store.set('dest',null);$('toQ').value='';$('toLbl').textContent='Other side of the river: the opposite ferry landing.';routes=null;route()};
 $('buf').onchange=()=>{store.set('buf',+$('buf').value);render()};
@@ -411,11 +425,14 @@ $('remBtn').onclick=()=>{if(plan&&plan.target)addRem(plan.target)};
 $('board').onclick=e=>{const b=e.target.closest('.bell');if(!b)return;const t=+b.dataset.t;remFor(t)?cancelRem(t):addRem(t)};
 
 if(dest)$('toLbl').textContent=dest.label;
-if(origin){$('fromLbl').textContent=origin.label;route()}
+autoStart();
 setInterval(()=>{if(routes&&Date.now()-routes.at>5*6e4)route();else render()},20000);
 setInterval(()=>{tick();scene(Date.now())},1000);
 render();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(routes&&Date.now()-routes.at>6e4)route();else render()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;
+  // Phones pause GPS in the background: restart it if the fix has gone stale.
+  if(store.get('mode','gps')==='gps'&&watchId!=null&&Date.now()-lastFixAt>2*6e4)startGps(true);
+  if(routes&&Date.now()-routes.at>6e4)route();else render()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
