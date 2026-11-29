@@ -60,7 +60,7 @@ button,.btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;borde
 button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
 input,select{font:16px Barlow,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-input[type=text]{flex:1 1 220px}
+input[type=text]{flex:1 1 150px}
 .field{margin-bottom:16px}.field label{display:block;font-weight:600;margin-bottom:6px}
 .hint{color:var(--mute);font-size:14px}
 .res{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -84,6 +84,21 @@ tr.first td.tm{color:var(--blue)}
 .status{font-size:14px;color:var(--mute);margin-top:8px}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding:18px 0 40px}
 footer a{color:inherit}
+:root{interpolate-size:allow-keywords}
+.band.panel{padding:14px 0 22px}
+.acc{border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.acc summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px 8px 16px;cursor:pointer;border-radius:14px}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+.acc-t{font:700 21px/1.1 "Barlow Condensed",sans-serif;flex:none}
+.acc-s{flex:1;color:var(--mute);font-size:14px;line-height:1.35;text-align:right}
+.acc-s .nw{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.chev{flex:none;color:var(--mute);transition:transform .25s}.acc[open] .chev{transform:rotate(180deg)}
+.acc[open] .acc-s{opacity:0}
+.acc-b{padding:6px 16px 4px;border-top:1px solid var(--line)}
+.acc-b .field:first-child{margin-top:12px}
+.acc::details-content{block-size:0;overflow:hidden;transition:block-size .3s ease,content-visibility .3s allow-discrete}
+.acc[open]::details-content{block-size:auto}
 .sig{display:flex;align-items:center;justify-content:center;gap:14px;margin:26px 0 4px;color:light-dark(#0d4f7a,#9cc8e8)}
 .sig>div{text-align:center;line-height:1}
 .sig-by{display:block;font:500 13px Barlow,sans-serif;color:var(--mute);margin-bottom:2px}
@@ -92,7 +107,7 @@ footer a{color:inherit}
 .sig-wave{width:64px;height:14px;opacity:.7;flex:none}.sig-wave.flip{transform:scaleX(-1)}
 .opt{transition:border-color .3s,box-shadow .3s}.opt.best{box-shadow:0 6px 20px light-dark(rgba(13,79,122,.14),rgba(0,0,0,.4))}
 footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netlify's floating badge so the signature stays visible */
-@media (prefers-reduced-motion:reduce){.verdict,#boat,.opt{transition:none}.vtext,.wv,.bob,.pulse{animation:none}}
+@media (prefers-reduced-motion:reduce){.verdict,#boat,.opt,.chev,.acc::details-content{transition:none}.vtext,.wv,.bob,.pulse{animation:none}}
 </style>
 </head>
 <body>
@@ -104,7 +119,7 @@ footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netli
     <div class="big" id="vBig">—</div>
     <div class="count" id="vCount"></div>
     <div class="row rrow"><button type="button" class="rbtn" id="remBtn" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.3 15.4A1 1 0 0 0 5.2 17h13.6a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6Zm-2.4 15.5a2.5 2.5 0 0 0 4.8 0Z" fill="currentColor"/></svg><span>Remind me when to leave</span></button><span class="rinfo" id="remInfo"></span></div>
-    <div class="sub" id="vSub">Tap <b>Use my location</b> below, or search for a starting address.</div>
+    <div class="sub" id="vSub">Finding your location… You can also open <b>Trip planner</b> below to search an address.</div>
   </div>
   <figure class="scene">
     <svg viewBox="0 0 600 220" role="img" aria-label="Map of the crossing with the ferry's estimated position">
@@ -136,7 +151,10 @@ footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netli
   </figure>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band panel"><div class="wrap">
+<details class="acc" id="tripAcc">
+  <summary><span class="acc-t">Trip planner</span><span class="acc-s" id="tripSum">From: your location · To: other side of the river</span><svg class="chev" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+  <div class="acc-b">
   <div class="field">
     <label for="fromQ">Starting from</label>
     <div class="row">
@@ -157,6 +175,25 @@ footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netli
     <ul class="res" id="toRes"></ul>
     <div class="hint" id="toLbl">Other side of the river: the opposite ferry landing.</div>
   </div>
+  </div>
+</details>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Your routes</h2>
+  <div class="opts" id="opts"><div class="opt"><p class="hint" style="margin:0">Set a starting point to compare the Princess with the Gondola Point ferry.</p></div></div>
+  <div class="status" id="status"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2 id="boardH">Next departures</h2>
+  <table><thead><tr><th>Departs</th><th>From you</th><th class="r">Status</th></tr></thead><tbody id="board"></tbody></table>
+</div></section>
+
+<section class="band panel"><div class="wrap">
+<details class="acc" id="optAcc">
+  <summary><span class="acc-t">Options</span><span class="acc-s" id="optSum">Arrive 5 min early · Remind 5 min before</span><svg class="chev" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+  <div class="acc-b">
   <div class="field">
     <label for="buf">Arrive at the landing this early</label>
     <div class="row"><select id="buf"><option value="0">0 min</option><option value="2">2 min</option><option value="5" selected>5 min</option><option value="10">10 min</option><option value="15">15 min</option></select>
@@ -167,19 +204,9 @@ footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netli
     <div class="row"><select id="lead"><option value="0">At leave-by time</option><option value="5" selected>5 min before</option><option value="10">10 min before</option><option value="15">15 min before</option></select>
     <span class="hint">Tap a bell on a departure, or <b>Remind me</b> above. You get a notification even when the app is closed. On iPhone, add the app to your Home Screen first.</span></div>
   </div>
+  </div>
+</details>
 </div></section>
-
-<section class="band" style="padding-top:0"><div class="wrap">
-  <h2>Your options</h2>
-  <div class="opts" id="opts"><div class="opt"><p class="hint" style="margin:0">Set a starting point to compare the Princess with the Gondola Point ferry.</p></div></div>
-  <div class="status" id="status"></div>
-</div></section>
-
-<section class="band" style="padding-top:0"><div class="wrap">
-  <h2 id="boardH">Next departures</h2>
-  <table><thead><tr><th>Departs</th><th>From you</th><th class="r">Status</th></tr></thead><tbody id="board"></tbody></table>
-</div></section>
-
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <footer><div class="wrap">
   <p>Schedule from the NB Department of Transportation and Infrastructure's 2026 seasonal ferry notice. Service runs Apr 5, 2026 to Jan 2, 2027, 6:00 AM to 11:45 PM (Sundays from 8:00 AM). Summerville departs on the hour and half hour; Millidgeville departs at quarter past and quarter to. From Jun 8 to Nov 15, some runs go to Kennebecasis Island instead. The crossing takes about 15 minutes.</p>
@@ -338,7 +365,7 @@ function tick(){
 
 // ---- planning + render ----
 function render(){
-  const now=Date.now(), V=$('verdict'), buf=+$('buf').value; leaveAt=null; plan=null; scene(now);
+  const now=Date.now(), V=$('verdict'), buf=+$('buf').value; leaveAt=null; plan=null; scene(now); sums();
   if(!origin||!routes){V.className='verdict idle';tick();return}
   const {D,side,dside}=routes, near=side==='P'?'S':'M', far=side==='P'?'M':'S', gN=side==='P'?'GP':'GR', gF=side==='P'?'GR':'GP';
   const toFar=dest?D[far+'d']:0, toGF=dest?D[gF+'d']:gpBack(gF,far);
@@ -382,27 +409,40 @@ let gpLeg={};
 function gpBack(g,f){const k=g+f;if(gpLeg[k]!=null)return gpLeg[k];gpLeg[k]=hav(T[g],T[f])*1.35/55*3600;
   table([T[g],T[f]],[0],[1]).then(d=>{if(d[0][0]!=null){gpLeg[k]=d[0][0];render()}}).catch(()=>{});return gpLeg[k]}
 
+// ---- collapsible panels ----
+const shortName=l=>String(l).split(',')[0];
+function sums(){
+  const from=origin?(origin.src==='gps'?'Your location':shortName(origin.label)):'Not set yet';
+  const nw=t=>'<span class="nw">'+esc(t)+'</span>'; // keep each part on one line
+  $('tripSum').innerHTML=nw('From: '+from)+' · '+nw('To: '+(dest?shortName(dest.label):'Other side of the river'));
+  const b=+$('buf').value,l=+$('lead').value;
+  $('optSum').innerHTML=nw('Arrive '+b+' min early')+' · '+nw('Remind '+(l?l+' min before':'at leave-by time'));
+}
+const openTrip=()=>{$('tripAcc').open=true}; // opened for the person (not remembered)
+for(const id of ['tripAcc','optAcc']){const d=$(id);d.open=!!store.get(id,false);
+  d.querySelector('summary').addEventListener('click',()=>setTimeout(()=>store.set(id,d.open),0))}
+
 // ---- location ----
 function setOrigin(o){origin=o;store.set('origin',o.src==='gps'?null:o);$('fromLbl').textContent=(o.src==='gps'?'Your location (±'+Math.round(o.acc||0)+' m)':o.label);
   if(!routes||hav(routes.o,o)>0.15||Date.now()-routes.at>3e5)route();else render()}
 // GPS starts automatically on open unless the person last chose a searched address.
 let lastFixAt=0;
 function startGps(auto){
-  if(!navigator.geolocation){$('fromLbl').textContent='Location isn’t available in this browser. Search for an address instead.';return}
+  if(!navigator.geolocation){openTrip();$('fromLbl').textContent='Location isn’t available in this browser. Search for an address instead.';return}
   store.set('mode','gps');
   if(!origin||origin.src!=='gps')$('fromLbl').textContent='Finding you…';
   if(watchId!=null)navigator.geolocation.clearWatch(watchId);
   watchId=navigator.geolocation.watchPosition(p=>{lastFixAt=Date.now();const o={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,src:'gps'};
       store.set('lastFix',{...o,t:lastFixAt});setOrigin(o)},
     e=>{if(origin&&origin.src==='gps'&&e.code!==1)return; // keep the last fix on a brief timeout
-      $('fromLbl').textContent=e.code===1?(auto?'Tap Use my location to allow location, or search an address.':'Location permission was denied. Allow it in your phone’s settings, or search an address.'):'Couldn’t get your location ('+e.message+'). Try again or search an address.'},
+      openTrip();$('fromLbl').textContent=e.code===1?(auto?'Tap Use my location to allow location, or search an address.':'Location permission was denied. Allow it in your phone’s settings, or search an address.'):'Couldn’t get your location ('+e.message+'). Try again or search an address.'},
     {enableHighAccuracy:true,maximumAge:30000,timeout:20000});
 }
 $('gps').onclick=()=>startGps(false);
 async function autoStart(){
   if(store.get('mode','gps')==='search'&&origin){$('fromLbl').textContent=origin.label;route();return}
   try{if(navigator.permissions&&(await navigator.permissions.query({name:'geolocation'})).state==='denied'){
-    $('fromLbl').textContent='Location is blocked for this app. Allow it in your phone’s settings, or search an address.';if(origin)route();return}}catch(e){}
+    openTrip();$('fromLbl').textContent='Location is blocked for this app. Allow it in your phone’s settings, or search an address.';if(origin)route();return}}catch(e){}
   const f=store.get('lastFix',null); // show the last known spot instantly while GPS warms up
   if(f&&Date.now()-f.t<30*6e4){setOrigin({lat:f.lat,lon:f.lon,acc:f.acc,src:'gps'});$('fromLbl').textContent='Updating your location…'}
   startGps(true);
@@ -420,7 +460,7 @@ bindSearch('fromQ','fromGo','fromRes',o=>{if(watchId!=null){navigator.geolocatio
 bindSearch('toQ','toGo','toRes',o=>{dest=o;store.set('dest',o);$('toLbl').textContent=o.label;routes=null;route()});
 $('toClr').onclick=()=>{dest=null;store.set('dest',null);$('toQ').value='';$('toLbl').textContent='Other side of the river: the opposite ferry landing.';routes=null;route()};
 $('buf').onchange=()=>{store.set('buf',+$('buf').value);render()};
-$('lead').onchange=()=>store.set('lead',+$('lead').value);
+$('lead').onchange=()=>{store.set('lead',+$('lead').value);sums()};
 $('remBtn').onclick=()=>{if(plan&&plan.target)addRem(plan.target)};
 $('board').onclick=e=>{const b=e.target.closest('.bell');if(!b)return;const t=+b.dataset.t;remFor(t)?cancelRem(t):addRem(t)};
 

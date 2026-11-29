@@ -1,5 +1,10 @@
 ﻿# Changelog
 
+## 1.3.0 (2026-11-29)
+
+- Calmer layout. Starting point and destination are behind a **Trip planner** bar, and the arrive-early and reminder settings are behind an **Options** bar near the bottom. Each bar shows a one-line summary while closed and remembers whether it was left open. Trip planner opens by itself if location is blocked or unavailable.
+- Renamed the route comparison heading to **Your routes**. Search buttons now sit beside their boxes on phones.
+
 ## 1.2.0 (2026-11-29)
 
 - Location is found automatically when the app opens. The last known spot shows instantly while GPS updates, and GPS restarts when you come back to the app after a while.
