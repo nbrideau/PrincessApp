@@ -1,10 +1,11 @@
-# TODO
+﻿# TODO
 
 ## Soon
 - [ ] **Update `SEASONS` for 2027** when GNB posts the spring notice, usually March or April (see README, "Schedule data").
 - [ ] Check the island-run skip times against the 2027 Kennebecasis Island table.
 - [ ] Test leave-time reminders end to end on an iPhone (home-screen app) and on Android.
-- [ ] Put the project in git (`git init`) and a private GitHub repo for history and backup.
+- [x] Put the project in git (`main`, tagged `v1.1.1`).
+- [ ] Push to a private GitHub repo for off-site backup.
 
 ## Ideas
 - [ ] Re-time reminders when the drive time changes. If the app is open and the leave-by time moves by more than 2 min, update the stored reminder.
