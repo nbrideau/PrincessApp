@@ -1,0 +1,14 @@
+{
+  "name": "Princess Ferry Planner",
+  "short_name": "Princess Ferry",
+  "description": "Can you make the next Peninsula Princess ferry? Live drive time, departures and the Gondola Point alternative.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d4f7a",
+  "theme_color": "#0d4f7a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

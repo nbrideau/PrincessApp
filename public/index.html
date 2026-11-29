@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d4f7a">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Princess Ferry">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Princess Ferry Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, quick, dockside — answers one question: go or not.
+   IDEA: a ferry-landing departure board with a go / no-go signal.
+   PICTURE: the verdict band with a live river scene: both landings, the ferry where it is now, you.
+   COLOUR and TYPE: river blue field, white, hull red for "miss"; Barlow Condensed for times.
+   LAYOUT: one column, verdict first, options, board, settings. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1720);--ink:light-dark(#10202c,#e8eef2);--mute:light-dark(#5a6b78,#9fb0bd);
+--line:light-dark(#dfe6eb,#22343f);--card:light-dark(#f4f7f9,#11222d);--blue:#0d4f7a;--red:#c8322a;--ok:#0d4f7a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--blue);color:#fff;padding:calc(14px + env(safe-area-inset-top)) env(safe-area-inset-right) 10px env(safe-area-inset-left)}
+header .wrap{display:flex;align-items:center;gap:12px}header img{width:40px;height:40px;border-radius:10px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+header h1{font:700 30px/1.05 "Barlow Condensed",sans-serif;margin:0}
+header p{margin:2px 0 0;opacity:.85;font-size:15px}
+.verdict{color:#fff;background:var(--blue);padding:18px 0 22px;transition:background .5s;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+.vgrid{display:grid;gap:14px;align-items:center}@media(min-width:640px){.vgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.vtext{animation:rise .45s ease-out}@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.count{display:inline-flex;align-items:baseline;gap:8px;margin:2px 0 10px;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.16);font:600 16px Barlow,sans-serif}
+.count b{font:700 26px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.count:empty{display:none}.count.now{background:#f0b429;color:#1b1400}
+.rrow{margin:0 0 12px}.rbtn{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4)}
+.rbtn[hidden]{display:none}.rinfo{font-size:15px}.rinfo button{min-height:36px;padding:0 12px;margin-left:6px;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4)}
+.bell{min-height:40px;width:44px;padding:0;margin-left:8px;vertical-align:middle;display:inline-grid;place-items:center;color:var(--mute)}
+.bell.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;max-width:min(92vw,520px);background:#10202c;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.35);transition:opacity .25s,transform .25s;z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.scene{margin:0}.scene svg{display:block;width:100%;height:auto;aspect-ratio:600/220;border-radius:14px;background:rgba(0,0,0,.14)}
+.scene figcaption{font-size:14px;opacity:.9;margin-top:6px}
+.wv{animation:drift 7s linear infinite}.wv2{animation-duration:11s;animation-direction:reverse}@keyframes drift{to{transform:translateX(-60px)}}
+.bob{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-1.5px) rotate(-1.5deg)}}
+.pulse{animation:pulse 2s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pulse{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(3)}}
+#boat{transition:transform 1s linear}
+.verdict.miss{background:var(--red)}.verdict.idle{background:#33495a}.verdict.closed{background:#4a3f55}
+.verdict .k{font:600 17px/1.2 Barlow,sans-serif;opacity:.9}
+.verdict .big{font:700 clamp(44px,12vw,84px)/1 "Barlow Condensed",sans-serif;margin:6px 0 8px;white-space:nowrap}
+.verdict .sub{font-size:17px;max-width:60ch}
+.verdict .sub b{white-space:nowrap}
+.band{padding:22px 0}
+h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,.btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+input,select{font:16px Barlow,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=text]{flex:1 1 220px}
+.field{margin-bottom:16px}.field label{display:block;font-weight:600;margin-bottom:6px}
+.hint{color:var(--mute);font-size:14px}
+.res{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.res:empty{display:none}.res li button{width:100%;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);background:var(--bg);font-weight:500;min-height:44px;padding:8px 12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px}
+.opt.best{border-color:var(--blue)}
+.opt h3{margin:0 0 4px;font:700 21px/1.1 "Barlow Condensed",sans-serif;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.tag{font:600 13px Barlow,sans-serif;background:var(--blue);color:#fff;border-radius:99px;padding:1px 9px}
+.opt .t{font:700 34px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.opt ul{margin:6px 0 0;padding-left:18px;color:var(--mute);font-size:15px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.tm{font:700 24px/1 "Barlow Condensed",sans-serif;white-space:nowrap;width:1%}
+td.r{text-align:right;white-space:nowrap}
+tr.gone td{color:var(--mute)}tr.gone td.tm{text-decoration:line-through}
+tr.first td.tm{color:var(--blue)}
+.pill{display:inline-block;font-size:14px;font-weight:600;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.pill.y{background:light-dark(#dbe9f3,#123a55);color:light-dark(#0d4f7a,#cfe6f7)}.pill.n{background:light-dark(#f8dedc,#4a1d1a);color:light-dark(#a3241d,#ffd2cd)}
+.status{font-size:14px;color:var(--mute);margin-top:8px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding:18px 0 40px}
+footer a{color:inherit}
+.sig{display:flex;align-items:center;justify-content:center;gap:14px;margin:26px 0 4px;color:light-dark(#0d4f7a,#9cc8e8)}
+.sig>div{text-align:center;line-height:1}
+.sig-by{display:block;font:500 13px Barlow,sans-serif;color:var(--mute);margin-bottom:2px}
+.sig-name{display:inline-block;font:400 44px/1 "Great Vibes",cursive;transform:rotate(-4deg);padding:0 6px}
+.sig-name::after{content:"";display:block;height:2px;margin:2px 10px 0 20px;border-radius:2px;background:#c8322a;transform:rotate(1deg)}
+.sig-wave{width:64px;height:14px;opacity:.7;flex:none}.sig-wave.flip{transform:scaleX(-1)}
+.opt{transition:border-color .3s,box-shadow .3s}.opt.best{box-shadow:0 6px 20px light-dark(rgba(13,79,122,.14),rgba(0,0,0,.4))}
+footer{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){.verdict,#boat,.opt{transition:none}.vtext,.wv,.bob,.pulse{animation:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="icon-180.png" alt=""><div><h1>Princess Ferry Planner</h1><p>Peninsula Princess · Millidgeville ⇄ Summerville · Kennebecasis River</p></div></div></header>
+
+<section class="verdict idle" id="verdict"><div class="wrap vgrid">
+  <div class="vtext" id="vText" aria-live="polite">
+    <div class="k" id="vK">Waiting for your location</div>
+    <div class="big" id="vBig">—</div>
+    <div class="count" id="vCount"></div>
+    <div class="row rrow"><button type="button" class="rbtn" id="remBtn" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.3 15.4A1 1 0 0 0 5.2 17h13.6a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6Zm-2.4 15.5a2.5 2.5 0 0 0 4.8 0Z" fill="currentColor"/></svg><span>Remind me when to leave</span></button><span class="rinfo" id="remInfo"></span></div>
+    <div class="sub" id="vSub">Tap <b>Use my location</b> below, or search for a starting address.</div>
+  </div>
+  <figure class="scene">
+    <svg viewBox="0 0 600 220" role="img" aria-label="Map of the crossing with the ferry's estimated position">
+      <defs>
+        <path id="tree" d="M0,-14 L7,0 H-7 Z"/>
+        <clipPath id="riv"><path d="M0,58 C120,70 260,45 360,60 C420,70 480,50 600,40 V148 C560,150 500,160 430,165 C260,175 120,160 0,170 Z"/></clipPath>
+      </defs>
+      <path d="M0,58 C120,70 260,45 360,60 C420,70 480,50 600,40 V148 C560,150 500,160 430,165 C260,175 120,160 0,170 Z" fill="rgba(255,255,255,.10)"/>
+      <g clip-path="url(#riv)" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2" stroke-linecap="round">
+        <path class="wv" d="M0,95 q15,-6 30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0"/>
+        <path class="wv wv2" d="M-30,132 q15,-6 30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0"/>
+      </g>
+      <path d="M0,0 H600 V40 C480,50 420,70 360,60 C260,45 120,70 0,58 Z" fill="rgba(0,0,0,.20)"/>
+      <path d="M0,220 V170 C120,160 260,175 430,165 C500,160 560,150 600,148 V220 Z" fill="rgba(0,0,0,.24)"/>
+      <ellipse cx="190" cy="108" rx="62" ry="14" fill="rgba(0,0,0,.20)"/>
+      <g fill="rgba(255,255,255,.30)"><use href="#tree" x="40" y="44"/><use href="#tree" x="58" y="47"/><use href="#tree" x="120" y="44"/><use href="#tree" x="250" y="40"/><use href="#tree" x="268" y="43"/><use href="#tree" x="548" y="36"/><use href="#tree" x="572" y="34"/><use href="#tree" x="170" y="104"/><use href="#tree" x="190" y="102"/><use href="#tree" x="210" y="104"/></g>
+      <g fill="rgba(255,255,255,.26)"><rect x="480" y="168" width="14" height="22"/><rect x="498" y="160" width="10" height="30"/><rect x="512" y="172" width="18" height="18"/><rect x="534" y="156" width="12" height="34"/><rect x="550" y="166" width="20" height="24"/><rect x="574" y="152" width="10" height="38"/></g>
+      <path d="M362,64 L428,160" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-dasharray="4 6" fill="none"/>
+      <rect x="352" y="54" width="20" height="8" rx="2" fill="#fff" opacity=".85"/><rect x="418" y="160" width="20" height="8" rx="2" fill="#fff" opacity=".85"/>
+      <g fill="#fff" font-family="Barlow,sans-serif" font-weight="600" font-size="22">
+        <text x="380" y="30">Summerville</text><text x="300" y="206" text-anchor="end">Millidgeville</text>
+        <text x="190" y="140" text-anchor="middle" font-size="16" opacity=".85">Kennebecasis Island</text>
+      </g>
+      <path d="M302,201 C350,201 400,195 415,170" stroke="rgba(255,255,255,.5)" stroke-width="1.2" fill="none"/>
+      <g id="you" style="display:none"><circle class="pulse" r="7" fill="#f0b429"/><circle r="7" fill="#f0b429" stroke="#fff" stroke-width="2.5"/><text x="13" y="7" fill="#fff" font-family="Barlow,sans-serif" font-weight="700" font-size="20">You</text></g>
+      <g id="boat" transform="translate(362,60)"><g class="bob"><rect x="-8" y="-12" width="16" height="8" rx="1.5" fill="#fff"/><rect x="-5" y="-10" width="3" height="3" fill="#0d4f7a"/><rect x="2" y="-10" width="3" height="3" fill="#0d4f7a"/><path d="M-19,-4 H19 L14,6 H-14 Z" fill="#fff"/><path d="M-16.5,1 H16.5 L14,6 H-14 Z" fill="#c8322a"/></g></g>
+    </svg>
+    <figcaption id="ferryNow">Ferry position estimated from the timetable.</figcaption>
+  </figure>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="field">
+    <label for="fromQ">Starting from</label>
+    <div class="row">
+      <button class="pri" id="gps" type="button">Use my location</button>
+      <input type="text" id="fromQ" placeholder="…or search an address" autocomplete="off">
+      <button id="fromGo" type="button">Search</button>
+    </div>
+    <ul class="res" id="fromRes"></ul>
+    <div class="hint" id="fromLbl">No starting point yet.</div>
+  </div>
+  <div class="field">
+    <label for="toQ">Going to</label>
+    <div class="row">
+      <input type="text" id="toQ" placeholder="Other side of the river (default)" autocomplete="off">
+      <button id="toGo" type="button">Search</button>
+      <button id="toClr" type="button">Reset</button>
+    </div>
+    <ul class="res" id="toRes"></ul>
+    <div class="hint" id="toLbl">Other side of the river: the opposite ferry landing.</div>
+  </div>
+  <div class="field">
+    <label for="buf">Arrive at the landing this early</label>
+    <div class="row"><select id="buf"><option value="0">0 min</option><option value="2">2 min</option><option value="5" selected>5 min</option><option value="10">10 min</option><option value="15">15 min</option></select>
+    <span class="hint">The ferry holds 24 cars. Leave extra time at busy hours.</span></div>
+  </div>
+  <div class="field">
+    <label for="lead">Leave-time reminders</label>
+    <div class="row"><select id="lead"><option value="0">At leave-by time</option><option value="5" selected>5 min before</option><option value="10">10 min before</option><option value="15">15 min before</option></select>
+    <span class="hint">Tap a bell on a departure, or <b>Remind me</b> above. You get a notification even when the app is closed. On iPhone, add the app to your Home Screen first.</span></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Your options</h2>
+  <div class="opts" id="opts"><div class="opt"><p class="hint" style="margin:0">Set a starting point to compare the Princess with the Gondola Point ferry.</p></div></div>
+  <div class="status" id="status"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2 id="boardH">Next departures</h2>
+  <table><thead><tr><th>Departs</th><th>From you</th><th class="r">Status</th></tr></thead><tbody id="board"></tbody></table>
+</div></section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<footer><div class="wrap">
+  <p>Schedule from the NB Department of Transportation and Infrastructure's 2026 seasonal ferry notice. Service runs Apr 5, 2026 to Jan 2, 2027, 6:00 AM to 11:45 PM (Sundays from 8:00 AM). Summerville departs on the hour and half hour; Millidgeville departs at quarter past and quarter to. From Jun 8 to Nov 15, some runs go to Kennebecasis Island instead. The crossing takes about 15 minutes.</p>
+  <p>The Gondola Point ferry runs 24 hours, year round. The wait there is an estimate of about 10 minutes, plus a 5-minute crossing.</p>
+  <p>Weather, ice and breakdowns can stop service. Before you leave, call 511 or check <a href="https://www.gnb.ca/en/topic/driving-transportation/bridges-ferries/ferries.html">gnb.ca ferries</a>. Drive times come from OpenStreetMap (OSRM) and don't include live traffic. Address search uses Nominatim.</p>
+  <div class="sig" aria-label="Designed by Victoria">
+    <svg class="sig-wave" viewBox="0 0 120 16" aria-hidden="true"><path d="M2 9 q10-7 20 0 t20 0 t20 0 t20 0 t20 0 t16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <div><span class="sig-by">designed by</span><span class="sig-name">Victoria</span></div>
+    <svg class="sig-wave flip" viewBox="0 0 120 16" aria-hidden="true"><path d="M2 9 q10-7 20 0 t20 0 t20 0 t20 0 t20 0 t16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </div>
+</div></footer>
+
+<script>
+{
+const TZ='America/Moncton';
+// --- Configuration: update SEASONS each spring from the GNB notice ---
+const SEASONS=[{open:'2026-04-05',close:'2027-01-02',island:['2026-06-08','2026-11-15']}];
+const ISLAND_SKIP=[600,720,900,1080,1200,1320]; // Summerville minutes-of-day given to Kennebecasis Island
+const T={S:{name:'Summerville landing',lat:45.33346,lon:-66.09654},M:{name:'Millidgeville landing',lat:45.32039,lon:-66.08181},
+         GP:{name:'Gondola Point (peninsula side)',lat:45.45788,lon:-65.98356},GR:{name:'Gondola Point (Rothesay side)',lat:45.45301,lon:-65.97994}};
+const CROSS=15, GP_CROSS=5, GP_WAIT=10;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('pfp.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pfp.'+k,JSON.stringify(v))}catch(e){}}};
+
+let origin=store.get('origin',null), dest=store.get('dest',null), routes=null, routing=false, watchId=null;
+$('buf').value=String(store.get('buf',5));
+
+// ---- time helpers (always in Atlantic time) ----
+const fmtParts=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function parts(ms){const o={};for(const p of fmtParts.formatToParts(new Date(ms)))o[p.type]=p.value;return{y:+o.year,m:+o.month,d:+o.day,h:+o.hour,mi:+o.minute,s:+o.second}}
+function offsetAt(ms){const p=parts(ms);return Date.UTC(p.y,p.m-1,p.d,p.h,p.mi,p.s)-Math.floor(ms/1000)*1000}
+function wall(y,m,d,min){const g=Date.UTC(y,m-1,d,Math.floor(min/60),min%60);let t=g-offsetAt(g);t=g-offsetAt(t);return t}
+const fmtT=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,hour:'numeric',minute:'2-digit',hour12:true});
+const tm=ms=>fmtT.format(new Date(ms)).replace(/\s?a\.?m\.?/i,' AM').replace(/\s?p\.?m\.?/i,' PM');
+const fmtD=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,weekday:'short'});
+function dur(min){min=Math.round(min);if(min<60)return min+' min';return Math.floor(min/60)+' h '+(min%60?min%60+' min':'')}
+const key=(y,m,d)=>y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+
+// ---- NB statutory holidays (Saturday schedule) ----
+function nthMon(y,m,n){const f=new Date(Date.UTC(y,m-1,1)).getUTCDay();return 1+((8-f)%7)+(n-1)*7}
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return Date.UTC(y,mo-1,da)}
+function holidays(y){const gf=new Date(easter(y)-2*864e5);return new Set([key(y,1,1),key(y,2,nthMon(y,2,3)),key(y,gf.getUTCMonth()+1,gf.getUTCDate()),key(y,7,1),key(y,8,nthMon(y,8,1)),key(y,9,nthMon(y,9,1)),key(y,11,11),key(y,12,25)])}
+
+// ---- schedule: departures (ms) from terminal 'S' or 'M' for a calendar day ----
+function dayDeps(term,y,m,d){
+  const k=key(y,m,d), s=SEASONS.find(x=>k>=x.open&&k<=x.close); if(!s)return[];
+  const dow=new Date(Date.UTC(y,m-1,d)).getUTCDay(), hol=holidays(y).has(k);
+  const type=dow===0?'sun':(dow===6||hol)?'sat':'wk';
+  const island=s.island&&k>=s.island[0]&&k<=s.island[1];
+  const out=[];
+  for(let t=(type==='sun'||k===s.open)?480:360;t<=1410;t+=30){
+    if(island&&(ISLAND_SKIP.includes(t)||(type==='sat'&&t===510)))continue;
+    out.push(wall(y,m,d,t+(term==='M'?15:0)));
+  }
+  return out;
+}
+function upcoming(term,from,hrs=36){let out=[];for(let i=0;i<3;i++){const p=parts(from+i*864e5);out=out.concat(dayDeps(term,p.y,p.m,p.d))}return out.filter(t=>t>=from-60e3&&t<=from+hrs*36e5)}
+
+// ---- routing ----
+const hav=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const TKEYS=['S','M','GP','GR'];
+async function table(points,sources,dests){
+  const c=points.map(p=>p.lon.toFixed(5)+','+p.lat.toFixed(5)).join(';');
+  const r=await fetch(`https://router.project-osrm.org/table/v1/driving/${c}?sources=${sources.join(';')}&destinations=${dests.join(';')}&annotations=duration`);
+  if(!r.ok)throw new Error('routing '+r.status);const j=await r.json();if(j.code!=='Ok')throw new Error(j.code);return j.durations;
+}
+async function route(){
+  if(!origin||routing)return; routing=true; status('Working out drive times…');
+  const pts=[origin,...TKEYS.map(k=>T[k])], D={}, rough={v:false};
+  try{
+    const a=await table(pts,[0],[1,2,3,4]); TKEYS.forEach((k,i)=>D['o'+k]=a[0][i]);
+    if(dest){const b=await table([...TKEYS.map(k=>T[k]),dest],[0,1,2,3],[4]);TKEYS.forEach((k,i)=>D[k+'d']=b[i][0])}
+  }catch(e){rough.v=true;const est=(p,q)=>hav(p,q)*1.35/55*3600;TKEYS.forEach(k=>{D['o'+k]=est(origin,T[k]);if(dest)D[k+'d']=est(T[k],dest)})}
+  for(const k in D)if(D[k]==null)D[k]=Infinity;
+  const side=D.oS<=D.oM?'P':'J';
+  let dside=null; if(dest)dside=D.Sd<=D.Md?'P':'J';
+  routes={at:Date.now(),o:{lat:origin.lat,lon:origin.lon},D,side,dside,rough:rough.v};
+  routing=false; status(rough.v?'Routing service unreachable. Times are rough straight-line estimates.':'Drive times updated '+tm(Date.now())+'.');
+  render();
+}
+function status(s){$('status').textContent=s}
+
+// ---- live scene: where the ferry is now (estimated from the timetable) ----
+let leaveAt=null,lastSig='',plan=null,rems=store.get('rems',[]);
+$('lead').value=String(store.get('lead',5));
+// ---- leave-time reminders (Web Push via /api/remind; see netlify/functions) ----
+let toastT;function toast(msg,ms=5000){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms)}
+const saveRems=()=>store.set('rems',rems);
+const remFor=dep=>rems.find(r=>r.dep===dep);
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function pushSub(permP){
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent), standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))
+    throw new Error(ios&&!standalone?'On iPhone, reminders work once the app is on your Home Screen. In Safari tap Share, then Add to Home Screen, and open it from there.':'This browser can’t do notifications.');
+  if(await permP!=='granted')throw new Error('Notifications are blocked. Turn them on for this app in your phone’s settings.');
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub){const r=await fetch('/api/remind');if(!r.ok)throw new Error('Reminders aren’t available right now.');
+    sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u((await r.json()).publicKey)})}
+  return sub.toJSON();
+}
+async function addRem(dep){
+  if(!plan)return;
+  const permP='Notification' in window?Notification.requestPermission():Promise.resolve('denied'); // must start inside the tap
+  const lead=+$('lead').value, leaveBy=dep-plan.drive*1e3-plan.buf*6e4, at=Math.max(Date.now()+30e3,leaveBy-lead*6e4);
+  if(leaveBy<Date.now()+60e3){toast('That one is too soon for a reminder. Leave now!');return}
+  const name=T[plan.near].name, ferry=tm(dep)+' Princess';
+  const title=lead&&at<leaveBy-30e3?`Leave in ${lead} min for the ${ferry}`:`Time to leave for the ${ferry}`;
+  const body=`Leave by ${tm(leaveBy)}: about ${dur(plan.drive/60)} to ${name}. Open the app to check traffic and the next sailings.`;
+  try{
+    const sub=await pushSub(permP);
+    const r=await fetch('/api/remind',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub,at,title,body,tag:'leave-'+dep})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error||'Couldn’t save the reminder.');
+    rems.push({id:j.id,dep,at,leaveBy,title});saveRems();render();
+    toast('Reminder set for '+tm(at)+'. We’ll tell you when to leave for the '+tm(dep)+' ferry.');
+  }catch(e){toast(e.message||String(e),8000)}
+}
+async function cancelRem(dep){
+  const r=remFor(dep);if(!r)return;rems=rems.filter(x=>x!==r);saveRems();render();
+  try{await fetch('/api/remind?id='+encodeURIComponent(r.id),{method:'DELETE'})}catch(e){}
+  toast('Reminder for the '+tm(dep)+' ferry cancelled.');
+}
+function remUI(now){
+  rems=rems.filter(r=>r.dep>now-6e4);
+  for(const r of rems)if(!r.shown&&r.at<=now&&!document.hidden){r.shown=true;saveRems();toast(r.title,12000)}
+  const btn=$('remBtn'),info=$('remInfo'),dep=plan&&plan.target,r=dep&&remFor(dep);
+  btn.hidden=!(dep&&!r&&leaveAt&&leaveAt>now+60e3);
+  info.innerHTML=r?'Reminder set for <b>'+tm(r.at)+'</b><button type="button" id="remX">Cancel</button>':'';
+  if(r)$('remX').onclick=()=>cancelRem(dep);
+}
+const PS={x:362,y:60},PM={x:428,y:160},PI={x:238,y:100};
+function scene(now){
+  const p=parts(now),sd=dayDeps('S',p.y,p.m,p.d),md=dayDeps('M',p.y,p.m,p.d),k=key(p.y,p.m,p.d),s=SEASONS.find(x=>k>=x.open&&k<=x.close);
+  const mins=p.h*60+p.mi+p.s/60, last=a=>a.filter(t=>t<=now).pop(), ls=last(sd), lm=last(md), Q=15*6e4;
+  let pos=PS,txt;
+  const isl=s&&s.island&&k>=s.island[0]&&k<=s.island[1]&&ISLAND_SKIP.find(t=>mins>=t&&mins<t+30);
+  if(!s||!sd.length){txt='No Princess service today. The ferry is tied up at Summerville.'}
+  else if(isl){pos=PI;txt='The ferry is on its Kennebecasis Island run. It’s back at Summerville by '+tm(wall(p.y,p.m,p.d,isl+30))+'.'}
+  else if(ls&&now<ls+Q&&(!lm||ls>lm)){const f=(now-ls)/Q;pos={x:PS.x+(PM.x-PS.x)*f,y:PS.y+(PM.y-PS.y)*f};txt='The ferry is crossing to Millidgeville. It arrives about '+tm(ls+Q)+'.'}
+  else if(lm&&now<lm+Q&&lm>(ls||0)){const f=(now-lm)/Q;pos={x:PM.x+(PS.x-PM.x)*f,y:PM.y+(PS.y-PM.y)*f};txt='The ferry is crossing to Summerville. It arrives about '+tm(lm+Q)+'.'}
+  else if(ls&&(!lm||ls>lm)){pos=PM;const n=md.find(t=>t>now);txt='The ferry is at Millidgeville'+(n?' and leaves at '+tm(n):' for the night')+'.'}
+  else{const n=sd.find(t=>t>now);txt=n?'The ferry is at Summerville and leaves at '+tm(n)+'.':'Service is over for the night. The ferry is tied up at Summerville.'}
+  $('boat').setAttribute('transform','translate('+pos.x.toFixed(1)+','+pos.y.toFixed(1)+')');
+  $('ferryNow').textContent=txt+' Estimated from the timetable.';
+  const y=$('you');if(routes){y.style.display='';y.setAttribute('transform',routes.side==='P'?'translate(300,30)':'translate(130,194)')}else y.style.display='none';
+}
+function tick(){
+  remUI(Date.now());
+  const c=$('vCount'); if(leaveAt==null){c.textContent='';c.className='count';return}
+  const d=Math.round((leaveAt-Date.now())/1000);
+  if(d<=0){c.className='count now';c.innerHTML='<b>Leave now</b>';return}
+  const h=Math.floor(d/3600),m=Math.floor(d%3600/60),sx=d%60,pad=n=>String(n).padStart(2,'0');
+  c.className='count';c.innerHTML='Leave in <b>'+(h?h+':'+pad(m):m)+':'+pad(sx)+'</b>';
+}
+
+// ---- planning + render ----
+function render(){
+  const now=Date.now(), V=$('verdict'), buf=+$('buf').value; leaveAt=null; plan=null; scene(now);
+  if(!origin||!routes){V.className='verdict idle';tick();return}
+  const {D,side,dside}=routes, near=side==='P'?'S':'M', far=side==='P'?'M':'S', gN=side==='P'?'GP':'GR', gF=side==='P'?'GR':'GP';
+  const toFar=dest?D[far+'d']:0, toGF=dest?D[gF+'d']:gpBack(gF,far);
+  const drive=D['o'+near], arrive=now+drive*1e3+buf*6e4;
+  const deps=upcoming(near,now), next=deps.find(t=>t>=now), catchT=deps.find(t=>t>=arrive);
+  const pArr=catchT?catchT+CROSS*6e4+toFar*1e3:null;
+  const gArr=now+(D['o'+gN]+toGF)*1e3+(GP_WAIT+GP_CROSS)*6e4;
+  const best=pArr&&pArr<=gArr+3*6e4?'P':'G';
+  const lbl=$('vK'),big=$('vBig'),sub=$('vSub');
+  plan={near,drive,buf,target:null};
+  $('boardH').textContent='Next departures from '+T[near].name.replace(' landing','');
+  if(dest&&dside===side){V.className='verdict idle';lbl.textContent='No crossing needed';big.textContent='Just drive';sub.textContent='Your destination looks like it is on the same side of the river as you.';}
+  else if(!next){V.className='verdict closed';lbl.textContent='The Princess isn’t running';big.textContent='Gondola Point';
+    sub.innerHTML='No Princess sailings are scheduled in the next day or so. The Gondola Point ferry runs 24 hours. You’d arrive around <b>'+tm(gArr)+'</b>.';}
+  else if(catchT===next&&best==='G'&&(next-arrive)/6e4>20){V.className='verdict closed';lbl.textContent='Long wait for the Princess: next one is '+tm(next);big.textContent='Gondola Point';
+    sub.innerHTML='Going around by Gondola Point gets you there around <b>'+tm(gArr)+'</b>, <b>'+dur((pArr-gArr)/6e4)+'</b> sooner than waiting.';}
+  else if(catchT===next){const slack=(next-arrive)/6e4, leaveBy=next-drive*1e3-buf*6e4;
+    leaveAt=leaveBy;plan.target=next;V.className='verdict';lbl.textContent='Yes, you can make the next ferry';big.textContent=tm(next);
+    sub.innerHTML='Drive <b>'+dur(drive/60)+'</b> to '+esc(T[near].name)+'. Leave by <b>'+tm(leaveBy)+'</b>. You’ll have <b>'+dur(Math.max(0,slack)+buf)+'</b> to spare at the landing.'+(best==='G'?' Gondola Point would still be quicker, though. See below.':'');}
+  else{const late=(arrive-next)/6e4;if(best==='P'&&catchT){leaveAt=catchT-drive*1e3-buf*6e4;plan.target=catchT}V.className='verdict miss';lbl.textContent='You’ll miss the '+tm(next)+' ferry';
+    big.textContent=best==='G'?'Gondola Point':(catchT?'Take the '+tm(catchT):'Gondola Point');
+    sub.innerHTML='You’d reach the landing about <b>'+dur(late)+'</b> after it leaves. '+(catchT?'The next ferry you can make is <b>'+tm(catchT)+'</b> ('+fmtD.format(new Date(catchT))+'). ':'')+
+      (best==='G'?'Going around by Gondola Point gets you there around <b>'+tm(gArr)+'</b>'+(pArr?', <b>'+dur((pArr-gArr)/6e4)+'</b> sooner.':'.'):'Waiting for it still beats Gondola Point.');}
+  const sig=V.className+big.textContent;if(sig!==lastSig){lastSig=sig;const v=$('vText');v.style.animation='none';void v.offsetWidth;v.style.animation=''}
+  tick();
+  // options
+  const destName=dest?dest.label.split(',')[0]:T[far].name;
+  $('opts').innerHTML=[
+    {k:'P',h:'Peninsula Princess',arr:pArr,steps:[`Drive ${dur(drive/60)} to ${T[near].name}`,catchT?`Sail ${tm(catchT)}${catchT!==next?' (you’ll miss '+tm(next)+')':''}, about ${CROSS} min crossing`:'No sailing available',dest?`Drive ${dur(toFar/60)} to ${destName}`:`Arrive at ${T[far].name}`]},
+    {k:'G',h:'Gondola Point ferry',arr:gArr,steps:[`Drive ${dur(D['o'+gN]/60)} to ${T[gN].name}`,`About ${GP_WAIT} min wait + ${GP_CROSS} min crossing (24 h service)`,`Drive ${dur(toGF/60)} to ${destName}`]}
+  ].map(o=>`<div class="opt${o.k===best?' best':''}"><h3>${o.h}${o.k===best?'<span class="tag">Fastest</span>':''}</h3>
+    <div class="t">${o.arr&&isFinite(o.arr)?'Arrive '+tm(o.arr):'Not available'}</div><div class="hint">${o.arr&&isFinite(o.arr)?dur((o.arr-now)/6e4)+' from now':''}</div>
+    <ul>${o.steps.map(s=>'<li>'+esc(s)+'</li>').join('')}</ul></div>`).join('');
+  // board
+  $('board').innerHTML=deps.filter(t=>t>=now-6e4).slice(0,10).map(t=>{const lb=t-drive*1e3-buf*6e4, ok=lb>=now;
+    return `<tr class="${ok?(t===catchT?'first':''):'gone'}"><td class="tm">${tm(t)}</td><td>${ok?'Leave by '+tm(lb)+' <span class="hint">('+dur((lb-now)/6e4)+')</span>':'Too soon'}</td>
+    <td class="r"><span class="pill ${ok?'y':'n'}">${ok?'Can make':'Will miss'}</span>${ok&&lb>now+60e3?`<button type="button" class="bell${remFor(t)?' on':''}" data-t="${t}" aria-pressed="${!!remFor(t)}" aria-label="${remFor(t)?'Cancel reminder':'Remind me'} for the ${tm(t)} ferry"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.3 15.4A1 1 0 0 0 5.2 17h13.6a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6Zm-2.4 15.5a2.5 2.5 0 0 0 4.8 0Z" fill="currentColor"/></svg></button>`:''}</td></tr>`}).join('')||'<tr><td colspan="3" class="hint">No scheduled sailings soon.</td></tr>';
+}
+// With no destination, "across" by Gondola Point means driving from Gondola Point down to the far Princess landing.
+let gpLeg={};
+function gpBack(g,f){const k=g+f;if(gpLeg[k]!=null)return gpLeg[k];gpLeg[k]=hav(T[g],T[f])*1.35/55*3600;
+  table([T[g],T[f]],[0],[1]).then(d=>{if(d[0][0]!=null){gpLeg[k]=d[0][0];render()}}).catch(()=>{});return gpLeg[k]}
+
+// ---- location ----
+function setOrigin(o){origin=o;store.set('origin',o.src==='gps'?null:o);$('fromLbl').textContent=(o.src==='gps'?'Your location (±'+Math.round(o.acc||0)+' m)':o.label);
+  if(!routes||hav(routes.o,o)>0.15||Date.now()-routes.at>3e5)route();else render()}
+$('gps').onclick=()=>{
+  if(!navigator.geolocation){$('fromLbl').textContent='Location isn’t available in this browser. Search for an address instead.';return}
+  $('fromLbl').textContent='Finding you…';
+  if(watchId!=null)navigator.geolocation.clearWatch(watchId);
+  watchId=navigator.geolocation.watchPosition(p=>setOrigin({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,src:'gps'}),
+    e=>{$('fromLbl').textContent=e.code===1?'Location permission was denied. Allow it in your browser settings, or search an address.':'Couldn’t get your location ('+e.message+'). Try searching instead.'},
+    {enableHighAccuracy:true,maximumAge:30000,timeout:20000});
+};
+async function search(q,list,pick){
+  list.innerHTML='<li class="hint" style="padding:10px 12px">Searching…</li>';
+  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=ca&viewbox=-66.6,45.7,-65.5,45.0&q='+encodeURIComponent(q));
+    const j=await r.json(); if(!j.length){list.innerHTML='<li class="hint" style="padding:10px 12px">No matches. Try adding “Saint John” or “NB”.</li>';return}
+    list.innerHTML=j.map((x,i)=>`<li><button type="button" data-i="${i}">${esc(x.display_name)}</button></li>`).join('');
+    list.querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=j[+b.dataset.i];list.innerHTML='';pick({lat:+x.lat,lon:+x.lon,label:x.display_name,src:'search'})});
+  }catch(e){list.innerHTML='<li class="hint" style="padding:10px 12px">Search failed. Check your connection.</li>'}
+}
+const bindSearch=(inp,btn,list,pick)=>{const go=()=>{const q=$(inp).value.trim();if(q)search(q,$(list),pick)};$(btn).onclick=go;$(inp).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}};
+bindSearch('fromQ','fromGo','fromRes',o=>{if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}setOrigin(o)});
+bindSearch('toQ','toGo','toRes',o=>{dest=o;store.set('dest',o);$('toLbl').textContent=o.label;routes=null;route()});
+$('toClr').onclick=()=>{dest=null;store.set('dest',null);$('toQ').value='';$('toLbl').textContent='Other side of the river: the opposite ferry landing.';routes=null;route()};
+$('buf').onchange=()=>{store.set('buf',+$('buf').value);render()};
+$('lead').onchange=()=>store.set('lead',+$('lead').value);
+$('remBtn').onclick=()=>{if(plan&&plan.target)addRem(plan.target)};
+$('board').onclick=e=>{const b=e.target.closest('.bell');if(!b)return;const t=+b.dataset.t;remFor(t)?cancelRem(t):addRem(t)};
+
+if(dest)$('toLbl').textContent=dest.label;
+if(origin){$('fromLbl').textContent=origin.label;route()}
+setInterval(()=>{if(routes&&Date.now()-routes.at>5*6e4)route();else render()},20000);
+setInterval(()=>{tick();scene(Date.now())},1000);
+render();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(routes&&Date.now()-routes.at>6e4)route();else render()}});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

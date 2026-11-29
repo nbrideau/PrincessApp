@@ -1,0 +1,25 @@
+# Changelog
+
+## 1.1.1 (2026-11-29)
+
+- Added a "designed by Victoria" signature in the footer (Great Vibes script with a wave flourish).
+
+## 1.1.0 (2026-11-29)
+
+- Leave-time push reminders: a **Remind me** button on the main answer and a bell on each departure, with a lead time you choose (0, 5, 10 or 15 min). Backed by Netlify Functions, Netlify Blobs and Web Push.
+- A notification while the app is open also shows as a banner.
+- Moved the site files into `public/`. Added `netlify.toml`, `package.json`, README, TODO and this changelog.
+
+## 1.0.2 (2026-11-29)
+
+- Site made public for family use. The manifest is now served as `application/manifest+json`, and `sw.js` is never cached.
+
+## 1.0.1 (2026-11-29)
+
+- Live river scene with an estimate of the ferry's current position, a "You" marker and a leave-in countdown.
+- iPhone status-bar and safe-area support, and the app icon in the header.
+- Recommends Gondola Point when the Princess wait is long and going around is faster.
+
+## 1.0.0 (2026-11-29)
+
+- First release: location, drive time to the right landing, next catchable sailing, Gondola Point comparison, departure board, and an installable home-screen app (Netlify hosting).

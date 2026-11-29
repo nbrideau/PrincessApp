@@ -1,0 +1,119 @@
+# Princess Ferry Planner
+
+A small home-screen web app that answers one question: **can I make the next Peninsula Princess ferry, or should I go another way?**
+
+It uses your phone's location to work out the drive time to the right landing (Millidgeville on the Saint John side, Summerville on the Kingston Peninsula). It checks that against the ferry timetable and compares it with going around by the Gondola Point ferry. It can also send you a push notification when it's time to leave.
+
+Live at **https://princess-ferry-planner.netlify.app** (public).
+
+## Features
+
+- **Go / no-go answer**: the next ferry you can make, the time to leave by, and a live countdown.
+- **Gondola Point comparison**: arrival time for each route, with the faster one marked.
+- **Departure board**: the next 10 sailings from your side, each with a leave-by time.
+- **Live river scene**: an estimate of where the ferry is right now, worked out from the timetable (not GPS tracking).
+- **Leave-time reminders**: Web Push notifications that arrive even when the app is closed.
+- **Destination search**: you can set a destination (the default is the opposite landing) and an arrive-early buffer.
+- **Installable** on iPhone (Safari → Share → Add to Home Screen) and Android (Chrome → Install app).
+
+## How it works
+
+| Piece | Where | Notes |
+| --- | --- | --- |
+| App (UI, schedule logic) | `public/index.html` | One file of plain HTML, CSS and JS. No framework and no build step. |
+| Offline shell and push display | `public/sw.js` | Network-first cache. Shows push notifications and focuses the app when one is tapped. |
+| Install metadata | `public/manifest.webmanifest`, `public/icon-*.png`, `public/_headers` | |
+| Reminder API | `netlify/functions/remind.mjs` | `GET /api/remind` returns the VAPID public key. `POST` stores a reminder. `DELETE ?id=` cancels one. |
+| Reminder sender | `netlify/functions/send-reminders.mjs` | Scheduled function that runs **every minute** and pushes reminders that are due. |
+| Reminder storage | Netlify Blobs store `reminders` | One blob per reminder, deleted once sent. Reminders more than 15 min overdue are dropped. |
+
+External services the browser calls directly (all free, no keys):
+
+- **Routing**: [OSRM demo server](https://router.project-osrm.org) (OpenStreetMap data), for drive times. It has no live traffic. If it's unreachable, the app falls back to straight-line estimates and says so.
+- **Address search**: [Nominatim](https://nominatim.openstreetmap.org) (OpenStreetMap).
+
+**Privacy:** location never leaves the phone except as coordinates sent to OSRM to get drive times. The reminder backend stores only the push subscription endpoint, the time to send, and the notification text.
+
+## Schedule data
+
+The timetable is encoded in `public/index.html`, at the top of the script:
+
+```js
+const SEASONS=[{open:'2026-04-05',close:'2027-01-02',island:['2026-06-08','2026-11-15']}];
+const ISLAND_SKIP=[600,720,900,1080,1200,1320]; // Summerville minutes-of-day given to Kennebecasis Island
+```
+
+Rules, from the NB Department of Transportation and Infrastructure's 2026 seasonal ferry notice:
+
+- Service runs from 6:00 AM to 11:45 PM daily. On Sundays (and on the season's opening day) it starts at 8:00 AM.
+- Summerville departs on the hour and half hour. Millidgeville departs at quarter past and quarter to.
+- During the island season, the Summerville departures at 10:00, 12:00, 3:00, 6:00, 8:00 and 10:00 (and 8:30 AM on Saturdays) go to Kennebecasis Island, and the matching Millidgeville departures 15 minutes later don't run.
+- NB statutory holidays use the Saturday column. They're computed automatically, including Easter.
+- The crossing takes about 15 min. For Gondola Point the app assumes a wait of about 10 min plus a 5 min crossing, with 24 h service.
+
+**Each spring:** read the new notice on the [GNB ferries page](https://www.gnb.ca/en/topic/driving-transportation/bridges-ferries/ferries.html) ("Seasonal river ferry schedules"). Add a new entry to `SEASONS`, check the island times, and redeploy.
+
+Landing coordinates come from OpenStreetMap ferry routes (Summerville–Millidgeville and Gondola Point).
+
+## Development
+
+Requirements: Node 20+ and the Netlify CLI (`npx netlify-cli`).
+
+```sh
+npm install
+npx netlify-cli dev        # local server with functions at http://localhost:8888
+```
+
+You can open `public/index.html` straight from disk to work on the UI. GPS and reminders need HTTPS (or `localhost`).
+
+## Deploying
+
+The site is linked to Netlify through `.netlify/state.json` (site `princess-ferry-planner`).
+
+```sh
+npx netlify-cli deploy --prod
+```
+
+`netlify.toml` publishes `public/` and bundles `netlify/functions/`.
+
+**Before every deploy, bump `VERSION` in `public/sw.js`** so installed apps pick up the new page. The site is public and family members use it, so changes reach everyone right away: test first.
+
+### Push (VAPID) keys
+
+The keys are stored as Netlify environment variables:
+
+| Variable | Scope | Purpose |
+| --- | --- | --- |
+| `VAPID_PUBLIC_KEY` | all contexts | Served to browsers by `GET /api/remind` |
+| `VAPID_PRIVATE_KEY` | production, deploy previews and branch deploys (secret) | Signs pushes in `send-reminders` |
+| `VAPID_SUBJECT` | optional | Contact URL or `mailto:` for push services. Defaults to the site URL. |
+
+To rotate them:
+
+```sh
+node -e "import('web-push').then(m=>console.log(m.generateVAPIDKeys()))"
+npx netlify-cli env:set VAPID_PUBLIC_KEY <public> --force
+npx netlify-cli env:set VAPID_PRIVATE_KEY <private> --secret --context production deploy-preview branch-deploy --force
+npx netlify-cli deploy --prod
+```
+
+Rotating the keys invalidates existing subscriptions. Each person just taps a bell again and their phone re-subscribes. If that fails, they clear the site's data.
+
+## Notification support
+
+| Platform | Works? |
+| --- | --- |
+| Android, Chrome / Edge / Samsung Internet | Yes, in the browser or installed |
+| iPhone / iPad, iOS 16.4+ | Only after **Add to Home Screen**, opened from the home-screen icon |
+| Desktop Chrome / Edge / Firefox | Yes |
+| iPhone in a Safari tab | No (Apple restriction). The app tells you to install it first. |
+
+Reminders are sent within about a minute of their time, because the scheduled function runs once a minute.
+
+## Costs
+
+This all fits Netlify's free tier at family scale. The scheduler runs about 43,000 times a month, but each run is a few milliseconds when nothing is due. Check the Netlify usage page if more people start using it.
+
+## Data sources and disclaimer
+
+The schedule comes from the NB Department of Transportation and Infrastructure. Weather, ice and breakdowns can stop service at any time: **call 511** or check gnb.ca before relying on it. This is an unofficial personal project, not affiliated with the Government of New Brunswick.
