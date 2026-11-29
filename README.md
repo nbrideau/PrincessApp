@@ -66,6 +66,33 @@ npx netlify-cli dev        # local server with functions at http://localhost:888
 
 You can open `public/index.html` straight from disk to work on the UI. GPS and reminders need HTTPS (or `localhost`).
 
+### Testing on an Android phone (before deploying)
+
+This runs the app from this PC on a real phone over Wi-Fi, so nothing goes live and no Netlify deploy credits are used. Chrome treats `http://localhost` as a secure site, so GPS, the service worker, install and push all work.
+
+One-time setup:
+
+1. Install Android platform-tools: `winget install Google.PlatformTools`.
+2. On the phone, go to **Settings → Developer options → Wireless debugging** (on) → **Pair device with pairing code**.
+3. Run `adb pair <ip>:<port> <code>` with the IP, port and code the phone shows. The phone then reconnects automatically whenever Wireless debugging is on and it's on the same Wi-Fi as the PC.
+
+Each session:
+
+```sh
+adb devices                 # the phone should be listed as "device"
+npm run dev                 # local site + functions on http://localhost:8888
+npm run phone               # adb reverse: the phone's localhost:8888 -> this PC
+npm run phone:open          # opens the app in Chrome on the phone
+```
+
+- **Debugging:** open `chrome://inspect` in Chrome on the PC to see the phone's page, its console and errors. **More tools → Sensors** can fake a GPS location, for example standing at a landing just before a sailing.
+- **Screenshot from the phone:** `adb exec-out screencap -p > screen.png`.
+- **Reminders locally:** `.env` holds a separate **test** VAPID key pair, which `netlify dev` uses instead of the production keys. The every-minute scheduler doesn't run locally, so set a reminder, then run `npm run send-reminders` to send whatever is due. Local reminders are stored in a local Blobs sandbox, separate from production.
+- `.env` is git-ignored. If it's missing, recreate it with `node -e "import('web-push').then(m=>console.log(m.generateVAPIDKeys()))"` and the two lines `VAPID_PUBLIC_KEY=...` and `VAPID_PRIVATE_KEY=...`.
+- If the phone disconnects, toggle Wireless debugging off and on, then run `adb devices` (or `adb connect <ip>:<port>` using the port on the Wireless debugging screen). Re-run `npm run phone` after any reconnect.
+
+Workflow: change, test on the phone, then deploy once. Each production deploy costs 15 Netlify credits, out of 300 a month on the Free plan.
+
 ## Deploying
 
 The site is linked to Netlify through `.netlify/state.json` (site `princess-ferry-planner`).

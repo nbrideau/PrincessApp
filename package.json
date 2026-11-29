@@ -6,7 +6,10 @@
   "description": "Can you make the next Peninsula Princess ferry? Drive time, departures, Gondola Point alternative and leave-time push reminders.",
   "scripts": {
     "deploy": "netlify deploy --prod",
-    "dev": "netlify dev"
+    "dev": "netlify dev",
+    "phone": "adb reverse tcp:8888 tcp:8888",
+    "phone:open": "adb shell am start -a android.intent.action.VIEW -d http://localhost:8888 com.android.chrome",
+    "send-reminders": "netlify functions:invoke send-reminders"
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.12",
