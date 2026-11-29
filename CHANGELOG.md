@@ -1,4 +1,8 @@
-# Changelog
+﻿# Changelog
+
+## 1.1.2 (2026-11-29)
+
+- Extra bottom padding so Netlify's floating badge no longer covers the Victoria signature.
 
 ## 1.1.1 (2026-11-29)
 

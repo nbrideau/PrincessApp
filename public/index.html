@@ -91,7 +91,7 @@ footer a{color:inherit}
 .sig-name::after{content:"";display:block;height:2px;margin:2px 10px 0 20px;border-radius:2px;background:#c8322a;transform:rotate(1deg)}
 .sig-wave{width:64px;height:14px;opacity:.7;flex:none}.sig-wave.flip{transform:scaleX(-1)}
 .opt{transition:border-color .3s,box-shadow .3s}.opt.best{box-shadow:0 6px 20px light-dark(rgba(13,79,122,.14),rgba(0,0,0,.4))}
-footer{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netlify's floating badge so the signature stays visible */
 @media (prefers-reduced-motion:reduce){.verdict,#boat,.opt{transition:none}.vtext,.wv,.bob,.pulse{animation:none}}
 </style>
 </head>

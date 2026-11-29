@@ -3,7 +3,7 @@
 ## Soon
 - [ ] **Update `SEASONS` for 2027** when GNB posts the spring notice, usually March or April (see README, "Schedule data").
 - [ ] Check the island-run skip times against the 2027 Kennebecasis Island table.
-- [ ] Test leave-time reminders end to end on an iPhone (home-screen app) and on Android.
+- [x] Test leave-time reminders end to end on a real phone (confirmed working 2026-11-29).
 - [x] Put the project in git (`main`, tagged `v1.1.1`).
 - [ ] Push to a private GitHub repo for off-site backup.
 
