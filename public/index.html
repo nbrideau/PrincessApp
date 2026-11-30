@@ -36,7 +36,7 @@ header p{margin:2px 0 0;opacity:.85;font-size:15px}
 .count{display:inline-flex;align-items:baseline;gap:8px;margin:2px 0 10px;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.16);font:600 16px Barlow,sans-serif}
 .count b{font:700 26px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .count:empty{display:none}.count.now{background:#f0b429;color:#1b1400}
-.net{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.22);font-size:15px;line-height:1.4;max-width:60ch}.net[hidden]{display:none}
+.net{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.22);font-size:15px;line-height:1.4;max-width:60ch}.net[hidden]{display:none}.net button{min-height:36px;padding:0 12px;margin-left:6px;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4)}
 .rrow{margin:0 0 12px}.rbtn{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4)}
 .rbtn[hidden]{display:none}.rinfo{font-size:15px}.rinfo button{min-height:36px;padding:0 12px;margin-left:6px;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4)}
 .bell{min-height:40px;width:44px;padding:0;margin-left:8px;vertical-align:middle;display:inline-grid;place-items:center;color:var(--mute)}
@@ -121,7 +121,7 @@ footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netli
     <div class="big" id="vBig">—</div>
     <div class="count" id="vCount"></div>
     <div class="row rrow"><button type="button" class="rbtn" id="remBtn" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.3 15.4A1 1 0 0 0 5.2 17h13.6a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6Zm-2.4 15.5a2.5 2.5 0 0 0 4.8 0Z" fill="currentColor"/></svg><span>Remind me when to leave</span></button><span class="rinfo" id="remInfo"></span></div>
-    <div class="net" id="netNote" role="status" hidden><b>The free map service is busy right now.</b> Drive times below are rough estimates, so leave a few extra minutes. The app will try again in about a minute.</div>
+    <div class="net" id="netNote" role="status" hidden><b>The free map service is busy right now.</b> Drive times below are rough estimates, so leave a few extra minutes. <button type="button" id="netRetry">Try again</button></div>
     <div class="sub" id="vSub">Finding your location… You can also open <b>Trip planner</b> below to search an address.</div>
   </div>
   <figure class="scene">
@@ -235,7 +235,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('pfp.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pfp.'+k,JSON.stringify(v))}catch(e){}}};
 
-let origin=store.get('origin',null), dest=store.get('dest',null), routes=null, routing=false, watchId=null;
+let origin=store.get('origin',null), dest=store.get('dest',null), routes=null, routing=false;
 $('buf').value=String(store.get('buf',5));
 
 // ---- time helpers (always in Atlantic time) ----
@@ -299,7 +299,7 @@ async function route(){
   const side=D.oS<=D.oM?'P':'J';
   let dside=null; if(dest)dside=D.Sd<=D.Md?'P':'J';
   routes={at:Date.now(),o:{lat:origin.lat,lon:origin.lon},D,side,dside,rough:rough.v};
-  routing=false; netNote(rough.v); status(rough.v?'Drive times are rough estimates until the map service answers. Trying again in about a minute.':'Drive times updated '+tm(Date.now())+'.');
+  routing=false; netNote(rough.v); status(rough.v?'Drive times are rough estimates because the map service didn’t answer.':'Drive times updated '+tm(Date.now())+'.');
   render();
 }
 function status(s){$('status').textContent=s}
@@ -438,20 +438,20 @@ for(const id of ['tripAcc','optAcc']){const d=$(id);d.open=!!store.get(id,false)
 
 // ---- location ----
 function setOrigin(o){origin=o;store.set('origin',o.src==='gps'?null:o);$('fromLbl').textContent=(o.src==='gps'?'Your location (±'+Math.round(o.acc||0)+' m)':o.label);
-  const age=routes?Date.now()-routes.at:Infinity; // keep OSRM requests low: at most one re-route a minute while moving
-  if(!routes||o.src!=='gps'||(hav(routes.o,o)>0.15&&age>6e4)||age>3e5)route();else render()}
-// GPS starts automatically on open unless the person last chose a searched address.
+  const age=routes?Date.now()-routes.at:Infinity; // reuse fresh drive times if you haven't moved
+  if(!routes||o.src!=='gps'||hav(routes.o,o)>0.15||age>2*6e4)route();else render()}
+// One GPS fix when the app opens (or comes back after a couple of minutes), unless the person
+// last chose a searched address. No continuous tracking: the app is meant to be opened, checked, closed.
 let lastFixAt=0;
 function startGps(auto){
   if(!navigator.geolocation){openTrip();$('fromLbl').textContent='Location isn’t available in this browser. Search for an address instead.';return}
   store.set('mode','gps');
   if(!origin||origin.src!=='gps')$('fromLbl').textContent='Finding you…';
-  if(watchId!=null)navigator.geolocation.clearWatch(watchId);
-  watchId=navigator.geolocation.watchPosition(p=>{lastFixAt=Date.now();const o={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,src:'gps'};
+  navigator.geolocation.getCurrentPosition(p=>{lastFixAt=Date.now();const o={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,src:'gps'};
       store.set('lastFix',{...o,t:lastFixAt});setOrigin(o)},
     e=>{if(origin&&origin.src==='gps'&&e.code!==1)return; // keep the last fix on a brief timeout
       openTrip();$('fromLbl').textContent=e.code===1?(auto?'Tap Use my location to allow location, or search an address.':'Location permission was denied. Allow it in your phone’s settings, or search an address.'):'Couldn’t get your location ('+e.message+'). Try again or search an address.'},
-    {enableHighAccuracy:true,maximumAge:30000,timeout:20000});
+    {enableHighAccuracy:true,maximumAge:60000,timeout:20000});
 }
 $('gps').onclick=()=>startGps(false);
 async function autoStart(){
@@ -479,23 +479,24 @@ async function search(q,list,pick,btn){
   finally{geoBusy=false;if(btn)btn.disabled=false}
 }
 const bindSearch=(inp,btn,list,pick)=>{const go=()=>{const q=$(inp).value.trim();if(q)search(q,$(list),pick,$(btn))};$(btn).onclick=go;$(inp).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}};
-bindSearch('fromQ','fromGo','fromRes',o=>{if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}store.set('mode','search');setOrigin(o)});
+bindSearch('fromQ','fromGo','fromRes',o=>{store.set('mode','search');setOrigin(o)});
 bindSearch('toQ','toGo','toRes',o=>{dest=o;store.set('dest',o);$('toLbl').textContent=o.label;routes=null;route()});
 $('toClr').onclick=()=>{dest=null;store.set('dest',null);$('toQ').value='';$('toLbl').textContent='Other side of the river: the opposite ferry landing.';routes=null;route()};
 $('buf').onchange=()=>{store.set('buf',+$('buf').value);render()};
 $('lead').onchange=()=>{store.set('lead',+$('lead').value);sums()};
+$('netRetry').onclick=()=>{routes=null;route()};
 $('remBtn').onclick=()=>{if(plan&&plan.target)addRem(plan.target)};
 $('board').onclick=e=>{const b=e.target.closest('.bell');if(!b)return;const t=+b.dataset.t;remFor(t)?cancelRem(t):addRem(t)};
 
 if(dest)$('toLbl').textContent=dest.label;
 autoStart();
-setInterval(()=>{if(routes&&Date.now()-routes.at>(routes.rough?6e4:5*6e4))route();else render()},20000);
+setInterval(render,20000); // timetable + countdown only; no network
 setInterval(()=>{tick();scene(Date.now())},1000);
 render();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;
-  // Phones pause GPS in the background: restart it if the fix has gone stale.
-  if(store.get('mode','gps')==='gps'&&watchId!=null&&Date.now()-lastFixAt>2*6e4)startGps(true);
-  if(routes&&Date.now()-routes.at>6e4)route();else render()});
+  // Coming back after a couple of minutes counts as reopening: one fresh fix and drive-time check.
+  const stale=!routes||Date.now()-routes.at>2*6e4;
+  if(stale&&store.get('mode','gps')==='gps'&&lastFixAt)startGps(true);else if(stale&&origin)route();else render()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

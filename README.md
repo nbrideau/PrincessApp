@@ -8,7 +8,7 @@ Live at **https://princess-ferry-planner.netlify.app** (public).
 
 ## Features
 
-- **Go / no-go answer**: the next ferry you can make, the time to leave by, and a live countdown.
+- **Go / no-go answer**: the next ferry you can make, the time to leave by, and a countdown. Location and drive time are checked once each time you open the app.
 - **Gondola Point comparison**: arrival time for each route, with the faster one marked.
 - **Departure board**: the next 10 sailings from your side, each with a leave-by time.
 - **Live river scene**: an estimate of where the ferry is right now, worked out from the timetable (not GPS tracking).
@@ -35,7 +35,7 @@ External services the browser calls directly (all free, no keys):
 How the app stays within these free services' fair-use rules:
 
 - **Nominatim** (limit: at most 1 request a second, and no search-as-you-type). The app searches only when someone taps **Search** or presses Enter, never while they type. It sends one request at a time, at least 1.1 s apart; repeated taps are ignored while a search runs. Results are cached for the session. A "busy" (429/503) or slow reply shows a friendly "try again in a few seconds" message.
-- **OSRM** (public demo server, best-effort). The app sends 1 to 3 small requests per update. While you're moving, it re-routes **at most once a minute**; when you're still, every 5 minutes. Each request has an 8 s timeout and one retry after 2.5 s. If the server is still busy, the main answer shows a notice that drive times are rough estimates, and the app retries about a minute later.
+- **OSRM** (public demo server, best-effort). The app is meant to be opened, checked and closed, so there is **no live tracking**. It gets one GPS fix and makes 1 to 3 small routing requests when it opens, or when you come back to it after more than 2 minutes. Nothing repeats in the background. Each request has an 8 s timeout and one retry after 2.5 s. If the server is still busy, the main answer shows a notice that drive times are rough estimates, with a **Try again** button.
 
 **Privacy:** location never leaves the phone except as coordinates sent to OSRM to get drive times. The reminder backend stores only the push subscription endpoint, the time to send, and the notification text.
 

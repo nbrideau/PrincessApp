@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (not deployed yet)
+
+- No more live tracking. Location and drive times are checked once when the app opens, or when you come back to it after more than 2 minutes, instead of following GPS continuously and re-routing every few minutes. That fits the open, check, close use, saves battery, and cuts requests to the free map service.
+- The "map service busy" notice now has a **Try again** button instead of retrying automatically.
+
 ## 1.3.1 (2026-11-30)
 
 - Friendlier when the free map services are busy. If OSRM doesn't answer, the main answer shows a clear notice that drive times are rough estimates, and the app retries about a minute later. Requests now time out after 8 s and retry once.
