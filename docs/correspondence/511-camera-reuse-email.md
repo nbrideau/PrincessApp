@@ -1,5 +1,7 @@
 # Email: 511 NB camera and data reuse (bilingual)
 
+> **Status:** a shortened version ([511-contact-form-short.txt](511-contact-form-short.txt), under the form's 2,000-character limit) was submitted through the [511 contact form](https://511.gnb.ca/contact) on 2026-11-30 as a "Question". 511 confirmed it was successfully submitted. Waiting for a reply. This full version is kept for reference or a follow-up email.
+
 **To:** NB Department of Transportation and Infrastructure / 511 New Brunswick. Use the contact address on the [511 NB](https://511.gnb.ca) site or the [GNB Transportation and Infrastructure](https://www.gnb.ca) page.
 
 **Subject:** Permission to show the Gondola Point Ferry camera in a free community ferry app / Autorisation d'afficher la caméra du traversier de Gondola Point dans une application communautaire gratuite

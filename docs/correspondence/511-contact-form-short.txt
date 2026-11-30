@@ -1,0 +1,15 @@
+(Français ci-dessous.) I run Princess Ferry Planner (princess-ferry-planner.netlify.app), a free, non-commercial web app made for neighbours on the Kingston Peninsula. Using the published schedule, it shows whether you can make the next Peninsula Princess or whether Gondola Point is faster. No ads, no data collection; it points people to 511.
+
+Before adding two features, I'd like to confirm they're OK:
+1. Showing the Gondola Point Ferry camera (site 57) still image, linked directly from 511, only when a user taps "See the line". It wouldn't be stored or edited, and would be credited "Image: 511 New Brunswick" with a link.
+2. Showing Princess and Gondola Point status from the 511 API (ferryterminals), with a registered key, cached and checked every few minutes, under the rate limit.
+
+Is this permitted? Are there attribution, terms or caching rules to follow? And does 511 report when Gondola Point runs only one boat? Thank you!
+
+Je gère Princess Ferry Planner, une application Web gratuite et non commerciale créée pour les voisins de la péninsule de Kingston. À partir de l'horaire publié, elle indique si l'on peut prendre le prochain Peninsula Princess ou si Gondola Point est plus rapide. Sans publicité ni collecte de données, elle renvoie au 511.
+
+Avant d'ajouter deux fonctions, j'aimerais m'assurer qu'elles conviennent :
+1. Afficher l'image de la caméra du traversier de Gondola Point (site 57), liée directement depuis le 511, seulement quand on appuie sur « Voir la file ». Elle ne serait ni enregistrée ni modifiée, avec la mention « Image : 511 Nouveau-Brunswick » et un lien.
+2. Afficher l'état des traversiers Princess et Gondola Point grâce à l'API du 511 (ferryterminals), avec une clé enregistrée et une mise en cache aux quelques minutes, sous la limite permise.
+
+Est-ce permis ? Y a-t-il des règles de mention de source, d'utilisation ou de mise en cache ? Le 511 signale-t-il quand Gondola Point fonctionne avec un seul bateau ? Merci !
