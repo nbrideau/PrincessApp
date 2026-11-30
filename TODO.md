@@ -22,6 +22,14 @@
   - **First:** check how 511 publishes this data. Look for a JSON endpoint behind the list page or an official 511 API or feed, and read its terms of use before scraping. If the page structure changes, the app should quietly fall back to the timetable and the "check 511" link.
   - **Cost:** about one function call per app open (web requests plus a few ms of compute). Small, but it adds up with a community group; the cache keeps it down.
   - **Quick interim step:** done. A "Check live ferry status on 511" button is in the app footer (committed, waiting for the next deploy).
+- [ ] **Gondola Point camera snapshot (second planned feature, after live 511 status).** 511 NB has live traffic cameras on the **Quispamsis (Rothesay) side** of the Gondola Point ferry: [511 cameras, filtered to "Gondola Point"](https://511.gnb.ca/cctv?start=0&length=10&order%5Bi%5D=1&order%5Bdir%5D=asc&search=Gondola+Point).
+  - **Goal:** a "See the line" button on the Gondola Point route that pops up the latest camera image, so people heading over to the Kingston Peninsula can see how long the line is before they commit to that route.
+  - **Where:** in **Your routes**, on the Gondola Point card, and in the main answer when the app recommends Gondola Point. Show the picture in a simple pop-up with its "taken at" time and a link to the 511 camera page.
+  - **Coverage:** the cameras only show the Quispamsis side. That suits trips toward the peninsula, but it can't show the line on the peninsula side for trips back. Say so in the pop-up.
+  - **How:** find the camera's still-image URL on the 511 page (cameras usually serve a JPEG that refreshes every minute or so). Load the image only when someone taps the button: no background loading, which keeps the open, check, close model and saves data. A plain `<img>` from another site usually loads fine in the browser. If 511 blocks that, proxy it through a small Netlify function with short caching.
+  - **First:** check 511's terms of use for embedding or reusing camera images, and credit 511 NB on the picture.
+  - **Fallback:** if the image can't load, show "Camera unavailable" with the link to the 511 camera page.
+  - **Pairs well with** the 511 status item above: when Gondola Point is down to one boat, show the camera button prominently.
 - [ ] Westfield ferry as a third route option, for trips toward Grand Bay-Westfield.
 - [ ] iOS splash screens (`apple-touch-startup-image`) and a maskable icon with safe padding.
 - [ ] French translation (the GNB schedules are bilingual).
