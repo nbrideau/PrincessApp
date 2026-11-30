@@ -17,4 +17,4 @@ Add it to your home screen so it works like an app:
 
 Allow location when it asks. Your location isn't stored or shared.
 
-It's a homemade, unofficial app. It works from the published ferry schedule, so weather, ice or breakdowns won't show up. Call 511 if conditions look iffy. Spot a wrong time or have an idea? Use Send feedback at the bottom of the app.
+It's a homemade, unofficial app. It works from the published ferry schedule, so weather, ice or breakdowns won't show up. If conditions look iffy, call 511 or check live ferry status at 511.gnb.ca (Ferry terminals). Spot a wrong time or have an idea? Use Send feedback at the bottom of the app.

@@ -11,7 +11,7 @@
 - [ ] Re-time reminders when the drive time changes. If the app is open and the leave-by time moves by more than 2 min, update the stored reminder.
 - [ ] "Daily commute" reminders: a repeating weekday reminder for a chosen sailing.
 - [ ] Real traffic-aware drive times. That needs a keyed routing API (for example Mapbox or Google), which means a key held in a Netlify function.
-- [ ] Service alerts: show GNB / 511 ferry interruption notices if a feed or page can be read reliably.
+- [ ] Service alerts: show ferry interruption notices from the [511 NB ferry terminals list](https://511.gnb.ca/list/pois/ferryterminals?start=0&length=25&order%5Bi%5D=1&order%5Bdir%5D=asc), if it can be read reliably. The browser can't call 511 directly, so this probably needs a Netlify function that checks it and caches the result. Until then, add a "Check ferry status" link to that page in the app footer (small change, batch it with the next deploy).
 - [ ] Westfield ferry as a third route option, for trips toward Grand Bay-Westfield.
 - [ ] iOS splash screens (`apple-touch-startup-image`) and a maskable icon with safe padding.
 - [ ] French translation (the GNB schedules are bilingual).

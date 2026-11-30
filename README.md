@@ -158,4 +158,11 @@ This all fits Netlify's free tier at family scale. The scheduler runs about 43,0
 
 ## Data sources and disclaimer
 
-The schedule comes from the NB Department of Transportation and Infrastructure. Weather, ice and breakdowns can stop service at any time: **call 511** or check gnb.ca before relying on it. This is an unofficial personal project, not affiliated with the Government of New Brunswick.
+| What | Source |
+| --- | --- |
+| Timetable and season dates | NB Department of Transportation and Infrastructure: [ferries page](https://www.gnb.ca/en/topic/driving-transportation/bridges-ferries/ferries.html) and its "Seasonal river ferry schedules" notice |
+| **Live ferry status** (closures, delays, terminal status) | **[511 New Brunswick: ferry terminals list](https://511.gnb.ca/list/pois/ferryterminals?start=0&length=25&order%5Bi%5D=1&order%5Bdir%5D=asc)**, or call **511** |
+| Landing locations | OpenStreetMap ferry routes (Summerville–Millidgeville, Gondola Point) |
+| Drive times and address search | OSRM and Nominatim (OpenStreetMap), see "How it works" |
+
+The app works only from the published timetable. It doesn't read live status, so weather, ice and breakdowns can stop service without the app knowing. Check the 511 ferry terminals list or call **511** before relying on it. This is an unofficial personal project, not affiliated with the Government of New Brunswick.
