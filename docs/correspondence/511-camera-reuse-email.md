@@ -1,9 +1,14 @@
-# Email: 511 NB camera and data reuse
+# Email: 511 NB camera and data reuse (bilingual)
 
 **To:** NB Department of Transportation and Infrastructure / 511 New Brunswick. Use the contact address on the [511 NB](https://511.gnb.ca) site or the [GNB Transportation and Infrastructure](https://www.gnb.ca) page.
-**Subject:** Permission to show the Gondola Point Ferry camera in a free community ferry app
+
+**Subject:** Permission to show the Gondola Point Ferry camera in a free community ferry app / Autorisation d'afficher la caméra du traversier de Gondola Point dans une application communautaire gratuite
+
+Copy everything between the two lines into the email. English comes first, then French, as is usual for bilingual correspondence with GNB.
 
 ---
+
+*(La version française suit.)*
 
 Hello,
 
@@ -27,9 +32,34 @@ Kind regards,
 [Your name]
 [Optional: phone, or the app's reply-only email address]
 
+&nbsp;
+
+Bonjour,
+
+Je gère une petite application Web gratuite appelée **Princess Ferry Planner** (https://princess-ferry-planner.netlify.app). Elle a été créée par un membre de ma famille pour nos amis et voisins de la péninsule de Kingston et des environs. À partir de l'horaire publié, elle indique si l'on peut prendre la prochaine traversée du Peninsula Princess depuis l'endroit où l'on se trouve, ou s'il serait plus rapide de passer par le traversier de Gondola Point. L'application n'a aucun but commercial : pas de publicité, pas de frais et aucune collecte de données. Elle précise déjà qu'elle n'est pas officielle et renvoie les gens au 511 pour connaître les conditions actuelles.
+
+J'aimerais ajouter deux fonctions qui utilisent l'information du 511 Nouveau-Brunswick, et je voudrais d'abord m'assurer que c'est acceptable :
+
+1. **La caméra du traversier de Gondola Point (site de caméra 57).** Lorsqu'une personne appuie sur un bouton « Voir la file », l'application afficherait l'image fixe actuelle de la caméra du 511, liée directement depuis 511.gnb.ca, pour permettre de vérifier la file d'attente avant de choisir ce trajet. L'image ne se chargerait que lorsqu'on appuie sur le bouton. Elle ne serait ni enregistrée, ni modifiée, ni hébergée ailleurs, et porterait la mention « Image : 511 Nouveau-Brunswick » avec un lien vers le 511.
+
+2. **L'état des terminaux de traversier.** L'application afficherait l'état actuel des traversiers Peninsula Princess et Gondola Point à partir de l'API pour développeurs du 511 (le point d'accès `ferryterminals`). Elle utiliserait une clé de développeur enregistrée, ferait une vérification tout au plus une fois à quelques minutes d'intervalle et partagerait un seul résultat en cache entre tous les utilisateurs, bien en deçà de la limite d'utilisation affichée.
+
+Pourriez-vous m'indiquer :
+
+- si l'affichage de l'image de la caméra et de l'état des traversiers de cette façon est permis ;
+- s'il y a une mention de source, des conditions d'utilisation ou des limites de mise en cache ou d'actualisation à respecter ;
+- si le 511 signale les moments où le traversier de Gondola Point fonctionne avec **un seul bateau**. C'est la situation qui cause les plus longues files d'attente, et c'est l'information qui aiderait le plus les gens.
+
+Je suis prêt à apporter les changements que vous souhaiteriez, ou à renoncer à ces fonctions si elles ne conviennent pas. Merci d'assurer le service 511 ; c'est un excellent service.
+
+Cordialement,
+[Votre nom]
+[Facultatif : téléphone, ou l'adresse courriel de réponse de l'application]
+
 ---
 
 *Notes before sending:*
 
 - *Send it from the app's separate reply address if you have one, to keep your personal email private.*
-- *A French version is optional, but GNB serves both languages, so it's a nice touch if you want one.*
+- *"Je suis prêt" is the masculine form. If the sender is a woman, use "Je suis prête". "Membre de ma famille" works for anyone.*
+- *A fluent French speaker could give the French a quick read before sending, but it's written in standard Canadian French and should be fine as is.*
