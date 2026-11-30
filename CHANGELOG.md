@@ -4,6 +4,8 @@
 
 - No more live tracking. Location and drive times are checked once when the app opens, or when you come back to it after more than 2 minutes, instead of following GPS continuously and re-routing every few minutes. That fits the open, check, close use, saves battery, and cuts requests to the free map service.
 - The "map service busy" notice now has a **Try again** button instead of retrying automatically.
+- New **Send feedback** panel at the bottom: a message plus optional name and reply email, sent through Netlify Forms. Your email address is never shown on the site. It has a spam trap, and the visitor's message is kept if sending fails or they're offline.
+- New **About and privacy** note in the footer.
 
 ## 1.3.1 (2026-11-30)
 

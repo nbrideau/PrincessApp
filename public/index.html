@@ -63,6 +63,12 @@ button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
 input,select{font:16px Barlow,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 input[type=text]{flex:1 1 150px}
+textarea{width:100%;font:16px/1.45 Barlow,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;min-height:110px}
+textarea:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+.acc.fb{margin-top:12px}.acc-b form input[type=text],.acc-b form input[type=email]{width:100%}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.fbDone{margin:14px 0 12px;font-size:16px}.fbDone[hidden]{display:none}.fbDone button{margin-left:8px;min-height:40px}
+.about{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
 .field{margin-bottom:16px}.field label{display:block;font-weight:600;margin-bottom:6px}
 .hint{color:var(--mute);font-size:14px}
 .res{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -209,12 +215,39 @@ footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netli
   </div>
   </div>
 </details>
+<details class="acc fb" id="fbAcc">
+  <summary><span class="acc-t">Send feedback</span><span class="acc-s">Questions, ideas or problems</span><svg class="chev" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+  <div class="acc-b">
+    <!-- Netlify Forms: detected at deploy from this static markup. Submissions go to the Netlify dashboard
+         and the owner's private email notification; no address is published on the site. -->
+    <form name="feedback" id="fbForm" method="POST" data-netlify="true" netlify-honeypot="company" novalidate>
+      <input type="hidden" name="form-name" value="feedback">
+      <p class="trap" aria-hidden="true"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
+      <div class="field">
+        <label for="fbMsg">Your message</label>
+        <textarea id="fbMsg" name="message" rows="4" maxlength="2000" required placeholder="Something wrong with a time? An idea? Let us know."></textarea>
+      </div>
+      <div class="field">
+        <label for="fbName">Your name <span class="hint">(optional)</span></label>
+        <input type="text" id="fbName" name="name" maxlength="80" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="fbEmail">Email for a reply <span class="hint">(optional)</span></label>
+        <input type="email" id="fbEmail" name="email" maxlength="120" autocomplete="email" inputmode="email">
+        <div class="hint">Only the app’s maker sees this. Leave it blank if you don’t need an answer.</div>
+      </div>
+      <div class="row"><button type="submit" class="pri" id="fbSend">Send feedback</button><span class="hint" id="fbStatus" role="status" aria-live="polite"></span></div>
+    </form>
+    <div class="fbDone" id="fbDone" hidden><b>Thank you!</b> Your message was sent. <button type="button" id="fbAgain">Send another</button></div>
+  </div>
+</details>
 </div></section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <footer><div class="wrap">
   <p>Schedule from the NB Department of Transportation and Infrastructure's 2026 seasonal ferry notice. Service runs Apr 5, 2026 to Jan 2, 2027, 6:00 AM to 11:45 PM (Sundays from 8:00 AM). Summerville departs on the hour and half hour; Millidgeville departs at quarter past and quarter to. From Jun 8 to Nov 15, some runs go to Kennebecasis Island instead. The crossing takes about 15 minutes.</p>
   <p>The Gondola Point ferry runs 24 hours, year round. The wait there is an estimate of about 10 minutes, plus a 5-minute crossing.</p>
   <p>Weather, ice and breakdowns can stop service. Before you leave, call 511 or check <a href="https://www.gnb.ca/en/topic/driving-transportation/bridges-ferries/ferries.html">gnb.ca ferries</a>. Drive times come from OpenStreetMap (OSRM) and don't include live traffic. Address search uses Nominatim.</p>
+  <p class="about"><b>About and privacy.</b> Made by Victoria for family, friends and neighbours. It isn’t an official service and isn’t affiliated with the Government of New Brunswick. Your location isn’t stored or shared. It’s only sent as map coordinates to OpenStreetMap’s free routing service to work out drive times. Reminders keep just the notification time and text until they’re sent. Feedback goes only to the app’s maker. Questions? Use <b>Send feedback</b> above.</p>
   <div class="sig" aria-label="Designed by Victoria">
     <svg class="sig-wave" viewBox="0 0 120 16" aria-hidden="true"><path d="M2 9 q10-7 20 0 t20 0 t20 0 t20 0 t20 0 t16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     <div><span class="sig-by">designed by</span><span class="sig-name">Victoria</span></div>
@@ -484,6 +517,20 @@ bindSearch('toQ','toGo','toRes',o=>{dest=o;store.set('dest',o);$('toLbl').textCo
 $('toClr').onclick=()=>{dest=null;store.set('dest',null);$('toQ').value='';$('toLbl').textContent='Other side of the river: the opposite ferry landing.';routes=null;route()};
 $('buf').onchange=()=>{store.set('buf',+$('buf').value);render()};
 $('lead').onchange=()=>{store.set('lead',+$('lead').value);sums()};
+// ---- feedback (Netlify Forms) ----
+$('fbForm').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,st=$('fbStatus'),msg=$('fbMsg').value.trim();
+  if(!msg){st.textContent='Please write a message first.';$('fbMsg').focus();return}
+  const em=$('fbEmail').value.trim();if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){st.textContent='That email doesn’t look right. Fix it, or leave it blank.';$('fbEmail').focus();return}
+  if(!navigator.onLine){st.textContent='You’re offline. Your message is still here, so send it when you’re connected.';return}
+  $('fbSend').disabled=true;st.textContent='Sending…';
+  try{const r=await fetch('/',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()});
+    if(!r.ok)throw new Error(r.status);
+    f.reset();f.hidden=true;$('fbDone').hidden=false;st.textContent='';
+  }catch(err){st.textContent='Couldn’t send just now. Your message is still here, so please try again in a moment.'}
+  finally{$('fbSend').disabled=false}
+});
+$('fbAgain').onclick=()=>{$('fbDone').hidden=true;$('fbForm').hidden=false;$('fbMsg').focus()};
 $('netRetry').onclick=()=>{routes=null;route()};
 $('remBtn').onclick=()=>{if(plan&&plan.target)addRem(plan.target)};
 $('board').onclick=e=>{const b=e.target.closest('.bell');if(!b)return;const t=+b.dataset.t;remFor(t)?cancelRem(t):addRem(t)};

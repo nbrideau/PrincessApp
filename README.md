@@ -39,6 +39,16 @@ How the app stays within these free services' fair-use rules:
 
 **Privacy:** location never leaves the phone except as coordinates sent to OSRM to get drive times. The reminder backend stores only the push subscription endpoint, the time to send, and the notification text.
 
+## Feedback (Netlify Forms)
+
+The **Send feedback** panel posts to Netlify Forms, using the form `feedback` with fields `message`, `name` (optional) and `email` (optional). The owner's email address is never published. Messages appear in the Netlify dashboard under **Project → Forms → feedback** and are emailed to the owner through a private form notification.
+
+- **Setup (one time, in the Netlify dashboard):** go to **Project configuration → Forms → Enable form detection**. Netlify finds the form in `public/index.html` *at deploy time*, so detection must be on **before** the deploy that adds the form. Then add **Forms → Form notifications → Email notification** for the `feedback` form.
+- **Spam:** a hidden honeypot field (`company`, through `netlify-honeypot`) plus Netlify's built-in spam filtering. Check **Forms → Spam submissions** now and then. If spam gets through, Netlify can add reCAPTCHA (`data-netlify-recaptcha`).
+- **Cost:** form submissions are free and unlimited on Netlify's credit-based plans.
+- **Replying:** reply from a separate, app-only email address to keep your personal address private.
+- **Local testing:** `netlify dev` does not process form submissions, so test the real thing on the live site after deploying.
+
 ## Schedule data
 
 The timetable is encoded in `public/index.html`, at the top of the script:
