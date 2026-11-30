@@ -11,7 +11,17 @@
 - [ ] Re-time reminders when the drive time changes. If the app is open and the leave-by time moves by more than 2 min, update the stored reminder.
 - [ ] "Daily commute" reminders: a repeating weekday reminder for a chosen sailing.
 - [ ] Real traffic-aware drive times. That needs a keyed routing API (for example Mapbox or Google), which means a key held in a Netlify function.
-- [ ] Service alerts: show ferry interruption notices from the [511 NB ferry terminals list](https://511.gnb.ca/list/pois/ferryterminals?start=0&length=25&order%5Bi%5D=1&order%5Bdir%5D=asc), if it can be read reliably. The browser can't call 511 directly, so this probably needs a Netlify function that checks it and caches the result. Until then, add a "Check ferry status" link to that page in the app footer (small change, batch it with the next deploy).
+- [ ] **Live ferry status from 511.** Read the [511 NB ferry terminals list](https://511.gnb.ca/list/pois/ferryterminals?start=0&length=25&order%5Bi%5D=1&order%5Bdir%5D=asc) and show the current status of the Peninsula Princess and Gondola Point ferries in the app.
+  - **Why:** the Gondola Point crossing is sometimes down to **a single boat**, which causes long lines. The app currently assumes a fixed ~10 min wait there, so it can recommend Gondola Point when it's actually the slower choice.
+  - **Use it in the answer:**
+    - Gondola Point running one boat: raise its wait estimate (for example to 20–30 min) and show a "Gondola Point has one ferry running, expect lines" notice.
+    - Princess out of service: say so plainly and recommend Gondola Point (or flag both if both are affected).
+    - Show the status text and "as of" time beside each route in **Your routes**.
+  - **How:** the browser can't read 511 directly (cross-site), so add a Netlify function (for example `/api/ferry-status`) that fetches the 511 data and returns just the two ferries' status. Cache the result for about 5 minutes (Netlify Blobs or cache headers), so many people opening the app don't each hit 511.
+  - **When to fetch:** keep the open, check, close model. Fetch once when the app opens, alongside the drive times. Don't poll in the background.
+  - **First:** check how 511 publishes this data. Look for a JSON endpoint behind the list page or an official 511 API or feed, and read its terms of use before scraping. If the page structure changes, the app should quietly fall back to the timetable and the "check 511" link.
+  - **Cost:** about one function call per app open (web requests plus a few ms of compute). Small, but it adds up with a community group; the cache keeps it down.
+  - **Quick interim step:** add a "Check ferry status" link to that 511 page in the app footer (small change, batch it with the next deploy).
 - [ ] Westfield ferry as a third route option, for trips toward Grand Bay-Westfield.
 - [ ] iOS splash screens (`apple-touch-startup-image`) and a maskable icon with safe padding.
 - [ ] French translation (the GNB schedules are bilingual).
@@ -19,7 +29,7 @@
 
 ## Known limitations
 - The ferry position in the river scene is estimated from the timetable, not live tracking.
-- The Gondola Point wait is a fixed estimate (about 10 min).
+- The Gondola Point wait is a fixed estimate (about 10 min). It doesn't know when only one boat is running (see "Live ferry status from 511" above).
 - OSRM's public demo server has no traffic data, no uptime guarantee and a fair-use limit.
 - Reminders can arrive up to about a minute late, because the scheduler runs once a minute.
 - The early-season "daylight hours only" period and unplanned closures aren't modelled.
