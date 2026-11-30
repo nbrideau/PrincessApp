@@ -21,7 +21,7 @@
   - **When to fetch:** keep the open, check, close model. Fetch once when the app opens, alongside the drive times. Don't poll in the background.
   - **First:** check how 511 publishes this data. Look for a JSON endpoint behind the list page or an official 511 API or feed, and read its terms of use before scraping. If the page structure changes, the app should quietly fall back to the timetable and the "check 511" link.
   - **Cost:** about one function call per app open (web requests plus a few ms of compute). Small, but it adds up with a community group; the cache keeps it down.
-  - **Quick interim step:** add a "Check ferry status" link to that 511 page in the app footer (small change, batch it with the next deploy).
+  - **Quick interim step:** done. A "Check live ferry status on 511" button is in the app footer (committed, waiting for the next deploy).
 - [ ] Westfield ferry as a third route option, for trips toward Grand Bay-Westfield.
 - [ ] iOS splash screens (`apple-touch-startup-image`) and a maskable icon with safe padding.
 - [ ] French translation (the GNB schedules are bilingual).

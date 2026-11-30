@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (not deployed yet)
+
+- Footer: a **Check live ferry status on 511** button linking to the 511 NB ferry terminals list, and a note that Gondola Point sometimes runs only one boat, which the app can't see yet.
+
 ## 1.4.0 (2026-11-30)
 
 - No more live tracking. Location and drive times are checked once when the app opens, or when you come back to it after more than 2 minutes, instead of following GPS continuously and re-routing every few minutes. That fits the open, check, close use, saves battery, and cuts requests to the free map service.

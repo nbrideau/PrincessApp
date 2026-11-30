@@ -69,6 +69,7 @@ textarea:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
 .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .fbDone{margin:14px 0 12px;font-size:16px}.fbDone[hidden]{display:none}.fbDone button{margin-left:8px;min-height:40px}
 .about{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+.status511{margin:4px 0 14px}.status511 .btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink);border-color:var(--blue)}
 .field{margin-bottom:16px}.field label{display:block;font-weight:600;margin-bottom:6px}
 .hint{color:var(--mute);font-size:14px}
 .res{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -246,7 +247,8 @@ footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netli
 <footer><div class="wrap">
   <p>Schedule from the NB Department of Transportation and Infrastructure's 2026 seasonal ferry notice. Service runs Apr 5, 2026 to Jan 2, 2027, 6:00 AM to 11:45 PM (Sundays from 8:00 AM). Summerville departs on the hour and half hour; Millidgeville departs at quarter past and quarter to. From Jun 8 to Nov 15, some runs go to Kennebecasis Island instead. The crossing takes about 15 minutes.</p>
   <p>The Gondola Point ferry runs 24 hours, year round. The wait there is an estimate of about 10 minutes, plus a 5-minute crossing.</p>
-  <p>Weather, ice and breakdowns can stop service. Before you leave, call 511 or check <a href="https://www.gnb.ca/en/topic/driving-transportation/bridges-ferries/ferries.html">gnb.ca ferries</a>. Drive times come from OpenStreetMap (OSRM) and don't include live traffic. Address search uses Nominatim.</p>
+  <p class="status511"><a class="btn" href="https://511.gnb.ca/list/pois/ferryterminals?start=0&amp;length=25&amp;order%5Bi%5D=1&amp;order%5Bdir%5D=asc" target="_blank" rel="noopener">Check live ferry status on 511 ↗</a></p>
+  <p>Weather, ice and breakdowns can stop service, and Gondola Point sometimes runs only one boat. This app follows the timetable and doesn't know about these. Before you leave, check <a href="https://511.gnb.ca/list/pois/ferryterminals?start=0&amp;length=25&amp;order%5Bi%5D=1&amp;order%5Bdir%5D=asc" target="_blank" rel="noopener">511 ferry status</a>, call 511, or see <a href="https://www.gnb.ca/en/topic/driving-transportation/bridges-ferries/ferries.html">gnb.ca ferries</a>. Drive times come from OpenStreetMap (OSRM) and don't include live traffic. Address search uses Nominatim.</p>
   <p class="about"><b>About and privacy.</b> Made by Victoria for family, friends and neighbours. It isn’t an official service and isn’t affiliated with the Government of New Brunswick. Your location isn’t stored or shared. It’s only sent as map coordinates to OpenStreetMap’s free routing service to work out drive times. Reminders keep just the notification time and text until they’re sent. Feedback goes only to the app’s maker. Questions? Use <b>Send feedback</b> above.</p>
   <div class="sig" aria-label="Designed by Victoria">
     <svg class="sig-wave" viewBox="0 0 120 16" aria-hidden="true"><path d="M2 9 q10-7 20 0 t20 0 t20 0 t20 0 t20 0 t16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
