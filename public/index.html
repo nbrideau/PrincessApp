@@ -36,6 +36,7 @@ header p{margin:2px 0 0;opacity:.85;font-size:15px}
 .count{display:inline-flex;align-items:baseline;gap:8px;margin:2px 0 10px;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.16);font:600 16px Barlow,sans-serif}
 .count b{font:700 26px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .count:empty{display:none}.count.now{background:#f0b429;color:#1b1400}
+.net{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.22);font-size:15px;line-height:1.4;max-width:60ch}.net[hidden]{display:none}
 .rrow{margin:0 0 12px}.rbtn{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4)}
 .rbtn[hidden]{display:none}.rinfo{font-size:15px}.rinfo button{min-height:36px;padding:0 12px;margin-left:6px;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4)}
 .bell{min-height:40px;width:44px;padding:0;margin-left:8px;vertical-align:middle;display:inline-grid;place-items:center;color:var(--mute)}
@@ -57,6 +58,7 @@ header p{margin:2px 0 0;opacity:.85;font-size:15px}
 h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 12px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 button,.btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.55;cursor:progress}
 button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
 input,select{font:16px Barlow,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -119,6 +121,7 @@ footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netli
     <div class="big" id="vBig">—</div>
     <div class="count" id="vCount"></div>
     <div class="row rrow"><button type="button" class="rbtn" id="remBtn" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.3 15.4A1 1 0 0 0 5.2 17h13.6a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6Zm-2.4 15.5a2.5 2.5 0 0 0 4.8 0Z" fill="currentColor"/></svg><span>Remind me when to leave</span></button><span class="rinfo" id="remInfo"></span></div>
+    <div class="net" id="netNote" role="status" hidden><b>The free map service is busy right now.</b> Drive times below are rough estimates, so leave a few extra minutes. The app will try again in about a minute.</div>
     <div class="sub" id="vSub">Finding your location… You can also open <b>Trip planner</b> below to search an address.</div>
   </div>
   <figure class="scene">
@@ -269,11 +272,22 @@ function upcoming(term,from,hrs=36){let out=[];for(let i=0;i<3;i++){const p=part
 // ---- routing ----
 const hav=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const TKEYS=['S','M','GP','GR'];
+// OSRM's free demo server: one retry after a short pause, 8 s timeout per try.
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function getJSON(url,ms=8000){
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms);
+  try{const r=await fetch(url,{signal:ac.signal});if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}return await r.json()}
+  finally{clearTimeout(t)}
+}
 async function table(points,sources,dests){
   const c=points.map(p=>p.lon.toFixed(5)+','+p.lat.toFixed(5)).join(';');
-  const r=await fetch(`https://router.project-osrm.org/table/v1/driving/${c}?sources=${sources.join(';')}&destinations=${dests.join(';')}&annotations=duration`);
-  if(!r.ok)throw new Error('routing '+r.status);const j=await r.json();if(j.code!=='Ok')throw new Error(j.code);return j.durations;
+  const url=`https://router.project-osrm.org/table/v1/driving/${c}?sources=${sources.join(';')}&destinations=${dests.join(';')}&annotations=duration`;
+  for(let i=0;;i++){
+    try{const j=await getJSON(url);if(j.code!=='Ok')throw new Error(j.code);return j.durations}
+    catch(e){if(i>=1||(e.status&&e.status<500&&e.status!==429))throw e;await wait(2500)}
+  }
 }
+function netNote(on){const n=$('netNote');n.hidden=!on}
 async function route(){
   if(!origin||routing)return; routing=true; status('Working out drive times…');
   const pts=[origin,...TKEYS.map(k=>T[k])], D={}, rough={v:false};
@@ -285,7 +299,7 @@ async function route(){
   const side=D.oS<=D.oM?'P':'J';
   let dside=null; if(dest)dside=D.Sd<=D.Md?'P':'J';
   routes={at:Date.now(),o:{lat:origin.lat,lon:origin.lon},D,side,dside,rough:rough.v};
-  routing=false; status(rough.v?'Routing service unreachable. Times are rough straight-line estimates.':'Drive times updated '+tm(Date.now())+'.');
+  routing=false; netNote(rough.v); status(rough.v?'Drive times are rough estimates until the map service answers. Trying again in about a minute.':'Drive times updated '+tm(Date.now())+'.');
   render();
 }
 function status(s){$('status').textContent=s}
@@ -424,7 +438,8 @@ for(const id of ['tripAcc','optAcc']){const d=$(id);d.open=!!store.get(id,false)
 
 // ---- location ----
 function setOrigin(o){origin=o;store.set('origin',o.src==='gps'?null:o);$('fromLbl').textContent=(o.src==='gps'?'Your location (±'+Math.round(o.acc||0)+' m)':o.label);
-  if(!routes||hav(routes.o,o)>0.15||Date.now()-routes.at>3e5)route();else render()}
+  const age=routes?Date.now()-routes.at:Infinity; // keep OSRM requests low: at most one re-route a minute while moving
+  if(!routes||o.src!=='gps'||(hav(routes.o,o)>0.15&&age>6e4)||age>3e5)route();else render()}
 // GPS starts automatically on open unless the person last chose a searched address.
 let lastFixAt=0;
 function startGps(auto){
@@ -447,15 +462,23 @@ async function autoStart(){
   if(f&&Date.now()-f.t<30*6e4){setOrigin({lat:f.lat,lon:f.lon,acc:f.acc,src:'gps'});$('fromLbl').textContent='Updating your location…'}
   startGps(true);
 }
-async function search(q,list,pick){
-  list.innerHTML='<li class="hint" style="padding:10px 12px">Searching…</li>';
-  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=ca&viewbox=-66.6,45.7,-65.5,45.0&q='+encodeURIComponent(q));
-    const j=await r.json(); if(!j.length){list.innerHTML='<li class="hint" style="padding:10px 12px">No matches. Try adding “Saint John” or “NB”.</li>';return}
+// Nominatim only runs when Search / Enter is pressed (never while typing), at most once a second, one at a time.
+const geoCache=new Map();let geoBusy=false,geoLast=0;
+const msg=t=>'<li class="hint" style="padding:10px 12px">'+t+'</li>';
+async function search(q,list,pick,btn){
+  if(geoBusy)return; const key=q.toLowerCase();
+  geoBusy=true;if(btn)btn.disabled=true;list.innerHTML=msg('Searching…');
+  try{let j=geoCache.get(key);
+    if(!j){const gap=Date.now()-geoLast;if(gap<1100)await wait(1100-gap);geoLast=Date.now();
+      j=await getJSON('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=ca&viewbox=-66.6,45.7,-65.5,45.0&q='+encodeURIComponent(q),10000);
+      geoCache.set(key,j)}
+    if(!j.length){list.innerHTML='<li class="hint" style="padding:10px 12px">No matches. Try adding “Saint John” or “NB”.</li>';return}
     list.innerHTML=j.map((x,i)=>`<li><button type="button" data-i="${i}">${esc(x.display_name)}</button></li>`).join('');
     list.querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=j[+b.dataset.i];list.innerHTML='';pick({lat:+x.lat,lon:+x.lon,label:x.display_name,src:'search'})});
-  }catch(e){list.innerHTML='<li class="hint" style="padding:10px 12px">Search failed. Check your connection.</li>'}
+  }catch(e){list.innerHTML=msg(e.status===429||e.status===503?'The address search is busy right now. Please wait a few seconds and try again.':e.name==='AbortError'?'The address search is taking too long. Try again in a moment.':'Search failed. Check your connection and try again.')}
+  finally{geoBusy=false;if(btn)btn.disabled=false}
 }
-const bindSearch=(inp,btn,list,pick)=>{const go=()=>{const q=$(inp).value.trim();if(q)search(q,$(list),pick)};$(btn).onclick=go;$(inp).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}};
+const bindSearch=(inp,btn,list,pick)=>{const go=()=>{const q=$(inp).value.trim();if(q)search(q,$(list),pick,$(btn))};$(btn).onclick=go;$(inp).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}};
 bindSearch('fromQ','fromGo','fromRes',o=>{if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}store.set('mode','search');setOrigin(o)});
 bindSearch('toQ','toGo','toRes',o=>{dest=o;store.set('dest',o);$('toLbl').textContent=o.label;routes=null;route()});
 $('toClr').onclick=()=>{dest=null;store.set('dest',null);$('toQ').value='';$('toLbl').textContent='Other side of the river: the opposite ferry landing.';routes=null;route()};
@@ -466,7 +489,7 @@ $('board').onclick=e=>{const b=e.target.closest('.bell');if(!b)return;const t=+b
 
 if(dest)$('toLbl').textContent=dest.label;
 autoStart();
-setInterval(()=>{if(routes&&Date.now()-routes.at>5*6e4)route();else render()},20000);
+setInterval(()=>{if(routes&&Date.now()-routes.at>(routes.rough?6e4:5*6e4))route();else render()},20000);
 setInterval(()=>{tick();scene(Date.now())},1000);
 render();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;

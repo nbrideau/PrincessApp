@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 (2026-11-30)
+
+- Friendlier when the free map services are busy. If OSRM doesn't answer, the main answer shows a clear notice that drive times are rough estimates, and the app retries about a minute later. Requests now time out after 8 s and retry once.
+- Fewer routing requests while driving: at most one re-route a minute instead of one every ~150 m.
+- Address search is limited to one request at a time, at least 1.1 s apart, with session caching and a clear "busy, try again" message. It still runs only on Search or Enter, never while typing.
+
 ## 1.3.0 (2026-11-29)
 
 - Calmer layout. Starting point and destination are behind a **Trip planner** bar, and the arrive-early and reminder settings are behind an **Options** bar near the bottom. Each bar shows a one-line summary while closed and remembers whether it was left open. Trip planner opens by itself if location is blocked or unavailable.

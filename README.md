@@ -32,6 +32,11 @@ External services the browser calls directly (all free, no keys):
 - **Routing**: [OSRM demo server](https://router.project-osrm.org) (OpenStreetMap data), for drive times. It has no live traffic. If it's unreachable, the app falls back to straight-line estimates and says so.
 - **Address search**: [Nominatim](https://nominatim.openstreetmap.org) (OpenStreetMap).
 
+How the app stays within these free services' fair-use rules:
+
+- **Nominatim** (limit: at most 1 request a second, and no search-as-you-type). The app searches only when someone taps **Search** or presses Enter, never while they type. It sends one request at a time, at least 1.1 s apart; repeated taps are ignored while a search runs. Results are cached for the session. A "busy" (429/503) or slow reply shows a friendly "try again in a few seconds" message.
+- **OSRM** (public demo server, best-effort). The app sends 1 to 3 small requests per update. While you're moving, it re-routes **at most once a minute**; when you're still, every 5 minutes. Each request has an 8 s timeout and one retry after 2.5 s. If the server is still busy, the main answer shows a notice that drive times are rough estimates, and the app retries about a minute later.
+
 **Privacy:** location never leaves the phone except as coordinates sent to OSRM to get drive times. The reminder backend stores only the push subscription endpoint, the time to send, and the notification text.
 
 ## Schedule data
