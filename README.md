@@ -163,7 +163,33 @@ This all fits Netlify's free tier at family scale. The scheduler runs about 43,0
 | --- | --- |
 | Timetable and season dates | NB Department of Transportation and Infrastructure: [ferries page](https://www.gnb.ca/en/topic/driving-transportation/bridges-ferries/ferries.html) and its "Seasonal river ferry schedules" notice |
 | **Live ferry status** (closures, delays, terminal status) | **[511 New Brunswick: ferry terminals list](https://511.gnb.ca/list/pois/ferryterminals?start=0&length=25&order%5Bi%5D=1&order%5Bdir%5D=asc)**, or call **511** |
+| **Gondola Point camera** (line on the Quispamsis side) | **[511 New Brunswick: cameras, "Gondola Point"](https://511.gnb.ca/cctv?start=0&length=10&order%5Bi%5D=1&order%5Bdir%5D=asc&search=Gondola+Point)**. Not used in the app yet; see TODO and below. |
 | Landing locations | OpenStreetMap ferry routes (Summerville–Millidgeville, Gondola Point) |
 | Drive times and address search | OSRM and Nominatim (OpenStreetMap), see "How it works" |
 
 The app works only from the published timetable. It doesn't read live status, so weather, ice and breakdowns can stop service without the app knowing. Check the 511 ferry terminals list or call **511** before relying on it. This is an unofficial personal project, not affiliated with the Government of New Brunswick.
+
+### 511 NB data for future features
+
+Notes from checking 511 New Brunswick on 2026-11-30. Nothing here is used by the app yet; it's groundwork for the "Live ferry status" and "Gondola Point camera" TODO items.
+
+**Gondola Point camera image.** A direct download works:
+
+| | |
+| --- | --- |
+| Still image | `https://511.gnb.ca/map/Cctv/66` (JPEG, 640×385, about 24 KB) |
+| Camera | 511 camera site **57**, image **66**, "Gondola Point Ferry", at `45.451159, -65.976856` (approach road on the Quispamsis / Rothesay side) |
+| Refresh | 511 says every 15 s (`refreshRateMs: 15000`). The response has `Cache-Control: max-age=15` and a `Last-Modified` header. |
+| Timestamp | Burned into the image, top-left (for example "Gondola Point Ferry, NB 2026-11-30 19:23:00 AST"). In the test, that was a few minutes older than `Last-Modified`, so show the time from the image or the header and don't promise "live". |
+| Loading it in the app | A plain `<img src="https://511.gnb.ca/map/Cctv/66?t=…">` works across sites without CORS. Don't `fetch()` it from the browser: the `Access-Control-Allow-Origin` header comes back as an invalid combined value (`*,<origin>`), which browsers reject. Add a `?t=` timestamp to get a fresh picture each time the pop-up opens. |
+| At night | The image is very dark, with headlights only, so the pop-up should mention that. |
+
+The camera details came from the JSON the 511 website itself uses: `GET https://511.gnb.ca/List/GetData/Cameras?query=<DataTables JSON>&lang=en`, with `search.value = "Gondola Point"`, returning `images[0].imageUrl = "/map/Cctv/66"`. That endpoint isn't documented and could change, so prefer the official API below for anything automated.
+
+**Official 511 NB API** ([developer docs](https://511.gnb.ca/developers/doc)):
+
+- **Key:** requires a free developer key, sent as the `key` query parameter. Getting one needs a 511 account (register at 511.gnb.ca, then request the key on the docs page). Keep the key in a Netlify function environment variable (secret), never in `public/`.
+- **Rate limit:** 10 calls every 60 seconds per key. That's another reason to fetch from a Netlify function with a few minutes of caching, not from each phone.
+- **Ferry status:** `GET https://511.gnb.ca/api/v2/get/ferryterminals?key=…&format=json&lang=en`, with fields `Id`, `Name`, `Latitude`, `Longitude`, `Status`, `Delays`, `ServiceDisruption`, `Area`, `LastUpdated` (Unix time). The documented statuses are "In Service On Schedule", "In Service Off Schedule" and "Out of Service", but other text such as "24 Hour Notice of Closure" shows up, so treat `Status` as free text. There's **no documented per-boat field**, so the Gondola Point "one boat running" case may only appear in `Delays` or `ServiceDisruption` text. That needs checking against real data.
+- **Cameras:** `GET https://511.gnb.ca/api/v2/get/cameras?key=…`, with fields `Id`, `Roadway`, `Location`, `Latitude`, `Longitude` and `Views` (each with `Id`, `Url`, `Status`, `Description`). The sample in the docs points to a staging host, so check the production `Url` values once there's a key.
+- **Terms of use:** none found on the developer, About, FAQ or Help pages (no attribution, embedding or caching rules stated). Until confirmed, credit "Image and data: 511 New Brunswick" wherever they're shown, link back to 511, and consider emailing NB Department of Transportation and Infrastructure to confirm reuse is fine for a free community app.
