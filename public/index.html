@@ -26,11 +26,11 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
-header{background:var(--blue);color:#fff;padding:calc(14px + env(safe-area-inset-top)) env(safe-area-inset-right) 10px env(safe-area-inset-left)}
+header{background:var(--blue);color:#fff;padding:calc(14px + env(safe-area-inset-top)) env(safe-area-inset-right) 6px env(safe-area-inset-left)}
 header .wrap{display:flex;align-items:center;justify-content:center;gap:12px;text-align:center}header img{width:40px;height:40px;border-radius:10px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 header h1{font:700 30px/1.05 "Barlow Condensed",sans-serif;margin:0}
 header p{margin:2px 0 0;opacity:.85;font-size:15px}
-.verdict{color:#fff;background:var(--blue);padding:18px 0 22px;border-radius:0 0 10px 10px;transition:background .5s;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+.verdict{color:#fff;background:var(--blue);padding:6px 0 22px;border-radius:0 0 10px 10px;transition:background .5s;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
 .vgrid{display:grid;gap:14px;align-items:center}@media(min-width:640px){.vgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
 .vtext{animation:rise .45s ease-out}@keyframes rise{from{opacity:0;transform:translateY(6px)}}
 .count{display:inline-flex;align-items:baseline;gap:8px;margin:2px 0 10px;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.16);font:600 16px Barlow,sans-serif}
@@ -50,10 +50,11 @@ header p{margin:2px 0 0;opacity:.85;font-size:15px}
 .pulse{animation:pulse 2s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pulse{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(3)}}
 #boat{transition:transform 1s linear}
 .verdict.miss{background:var(--red)}.verdict.idle{background:#33495a}.verdict.closed{background:#4a3f55}
-.verdict .k{font:600 17px/1.2 Barlow,sans-serif;opacity:.9}
+.verdict .k{font:600 17px/1.2 Barlow,sans-serif;display:flex;align-items:center;gap:12px;color:rgba(255,255,255,.92)}
+.verdict .k::before,.verdict .k::after{content:"";flex:1;min-width:20px;height:1px;background:rgba(255,255,255,.3)}
 .vtext{container-type:inline-size}
 .verdict .big{font:700 clamp(40px,15cqi,84px)/1 "Barlow Condensed",sans-serif;margin:6px 0 8px;white-space:nowrap}
-.verdict .sub{font-size:17px;max-width:60ch}
+.verdict .sub{font-size:16px;max-width:60ch}
 .verdict .sub b{white-space:nowrap}
 /* Verdict reads as one centred block: label, then sailing time with the leave-in countdown beside it. */
 .vtext{text-align:center}.vtext .sub,.vtext .net{margin-inline:auto}.rrow{justify-content:center}
@@ -148,7 +149,7 @@ footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netli
 </style>
 </head>
 <body>
-<header><div class="wrap"><img src="icon-180.png" alt=""><div><h1>Princess Ferry Planner</h1><p>Peninsula Princess · Millidgeville ⇄ Summerville · Kennebecasis River</p></div></div></header>
+<header><div class="wrap"><img src="icon-180.png" alt=""><div><h1>Princess Ferry Planner</h1><p>Millidgeville ⇄ Summerville</p></div></div></header>
 
 <section class="verdict idle" id="verdict"><div class="wrap vgrid">
   <div class="vtext" id="vText" aria-live="polite">
