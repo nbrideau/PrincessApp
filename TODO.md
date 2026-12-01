@@ -1,64 +1,124 @@
 # TODO
 
-Last tidied 2026-11-30. Live version: **v1.4.0**. See "Waiting to deploy" for what's committed but not live.
+Last tidied 2026-11-30. Live version: **v1.4.0**. Netlify plan upgraded on 2026-11-30, so deploy credits are no longer tight.
 
-## Waiting to deploy
+## At a glance
 
-Deploys are **batched**: each production deploy costs 15 of the 300 monthly Netlify credits, and about 135 were left on 2026-11-30. **No deploys for the rest of November 2026.** When deploying, bump `VERSION` in `public/sw.js` and the `package.json` version once for the whole batch.
+| Group | Open tasks | Blocked? |
+| --- | --- | --- |
+| Deploy what's queued | 3 | No, just say "deploy" |
+| Live ferry status from 511 (feature 1) | 4 prep, 5 after reply | Mostly on the 511 reply |
+| Gondola Point camera (feature 2) | 2 prep, 4 after reply | Mostly on the 511 reply |
+| GitHub backup | 3 | On the GitHub account fix |
+| Spring 2027 schedule | 3 | Until GNB's spring notice |
+| Ideas | 8 ideas, each split into steps | No |
 
-- [ ] Footer: **Check live ferry status on 511** button, plus the note that Gondola Point sometimes runs one boat (CHANGELOG "Unreleased").
+Deploys are still **batched** and only happen when the owner asks. Each production deploy bumps `VERSION` in `public/sw.js` (now `pfp-v9`) and the `package.json` version (now 1.4.0) once for the whole batch.
 
-## Waiting on someone else
+## 1. Deploy what's queued (ready now)
 
-- [ ] **511 NB reply** about reusing the Gondola Point camera image and ferry status (submitted 2026-11-30 through the 511 contact form, see `docs/correspondence/`). Their answer decides how, or whether, the two planned 511 features get built.
-- [ ] **GitHub account fixed**, then push the repo to a private GitHub repo for off-site backup. On hold: no GitHub work until the owner says the account is sorted.
+- [ ] Smoke-test the **Check live ferry status on 511** footer button and the one-boat note on the phone (CHANGELOG "Unreleased").
+- [ ] Bump `public/sw.js` to `pfp-v10` and `package.json` to 1.4.1; move the CHANGELOG "Unreleased" entry under 1.4.1 and tag `v1.4.1`.
+- [ ] Run `npx netlify-cli deploy --prod`, then open the live site on the phone to check it updated.
 
-## Seasonal (every spring)
+## 2. Waiting on someone else
 
-- [ ] **Update `SEASONS` for 2027** in `public/index.html` when GNB posts the spring notice, usually March or April (see README, "Schedule data"). The 2026 season ends **2027-01-02**; after that the app treats the Princess as closed.
-- [ ] Check the island-run skip times (`ISLAND_SKIP`) against the 2027 Kennebecasis Island table.
-- [ ] Before sharing in spring, check that `docs/announcements/` still matches the app.
+- [ ] **511 NB reply** about reusing the Gondola Point camera image and ferry status. Submitted 2026-11-30 through the 511 contact form (see `docs/correspondence/`). Check for a reply; if nothing by mid-December, send a short follow-up.
+- [ ] **GitHub account fixed** (owner will say). Then:
+  - [ ] Create a private GitHub repo.
+  - [ ] Add it as `origin` and push `main` with all tags.
+  - [ ] Check that `.netlify/` and any secrets are not in the repo.
 
-## Planned features (in order)
+## 3. Feature 1: live ferry status from 511
 
-### 1. Live ferry status from 511
+Show the current status of the Peninsula Princess and Gondola Point ferries. **Why:** Gondola Point sometimes runs **one boat**, and the app assumes a fixed ~10 min wait there, so it can recommend Gondola Point when it's the slower choice.
 
-Show the current status of the Peninsula Princess and Gondola Point ferries in the app.
+### Prep (can start now, nothing goes live)
 
-- **Why:** Gondola Point is sometimes down to **a single boat**, which causes long lines. The app assumes a fixed ~10 min wait there, so it can recommend Gondola Point when it's actually the slower choice.
-- **In the answer:**
-  - Gondola Point running one boat: raise its wait estimate (for example to 20–30 min) and show "Gondola Point has one ferry running, expect lines".
-  - Princess out of service: say so plainly and recommend Gondola Point (or flag both if both are affected).
-  - Show the status text and "as of" time beside each route in **Your routes**.
-- **Source:** the official 511 API `ferryterminals` endpoint. It needs a free developer key and allows 10 calls a minute. Human-readable page: [511 NB ferry terminals list](https://511.gnb.ca/list/pois/ferryterminals?start=0&length=25&order%5Bi%5D=1&order%5Bdir%5D=asc). Details are in README, "511 NB data for future features".
-- **How:** a Netlify function (for example `/api/ferry-status`) holds the key as a secret env var. It fetches 511 and returns only the two ferries, cached for about 5 minutes so app opens don't each hit 511.
-- **When to fetch:** once when the app opens, alongside the drive times. No background polling, to keep the open, check, close model.
-- **Fallback:** if 511 is unreachable or its format changes, quietly fall back to the timetable and the "Check live ferry status" link.
-- **Cost:** about one small function call per app open. The cache keeps it low.
-- **Next steps (after 511 replies):**
-  1. Register a 511 account and get a developer key.
-  2. Look at real `Status`, `Delays` and `ServiceDisruption` text, especially how "one boat" at Gondola Point is reported.
-  3. Build it, test it on the phone, then batch it into a deploy.
+- [ ] Register a 511 developer account and get an API key (free, 10 calls a minute).
+- [ ] Add the key to Netlify as a secret env var (for example `NB511_KEY`); never commit it.
+- [ ] Write `netlify/functions/ferry-status`: fetch the 511 `ferryterminals` endpoint, keep only the two ferries, return `{ route, status, delays, disruption, asOf }`, cache about 5 min.
+- [ ] Call it locally (`netlify dev`) a few times over a few days and save real `Status`, `Delays` and `ServiceDisruption` text, especially how "one boat" at Gondola Point is worded.
 
-### 2. Gondola Point camera snapshot
+### After 511 says yes
 
-A **See the line** button that pops up the latest 511 camera image, so people heading to the Kingston Peninsula can check the line first.
+- [ ] In the app, fetch `/api/ferry-status` once on open, alongside the drive times (no polling).
+- [ ] Show the status text and "as of" time beside each route in **Your routes**.
+- [ ] One boat at Gondola Point: raise its wait to about 20–30 min and show "Gondola Point has one ferry running, expect lines".
+- [ ] Princess out of service: say so plainly and recommend Gondola Point; flag it if both are affected.
+- [ ] Fallback: if the function fails or the format changes, quietly use the timetable and the "Check live ferry status" link. Test on the phone, then queue for a deploy.
 
-- **Where:** on the Gondola Point card in **Your routes**, and in the main answer when Gondola Point is recommended. Shown prominently when feature 1 reports one boat running.
-- **Source:** checked 2026-11-30. The still image is `https://511.gnb.ca/map/Cctv/66` (camera site 57). It refreshes every 15 s, has a timestamp burned in, and a download test worked. Camera page: [511 cameras, "Gondola Point"](https://511.gnb.ca/cctv?start=0&length=10&order%5Bi%5D=1&order%5Bdir%5D=asc&search=Gondola+Point).
-- **How:** load it only on tap, with a plain `<img src="…/map/Cctv/66?t=…">`. Don't `fetch()` it, because 511's CORS header is malformed. A Netlify proxy is only needed if 511 blocks hot-linking.
-- **In the pop-up:** the "taken at" time, "Image: 511 New Brunswick" with a link, a note that the camera only covers the Quispamsis side, and that it's dark at night. If it fails, show "Camera unavailable" plus the link.
+Source details: README, "511 NB data for future features". Human page: [511 NB ferry terminals list](https://511.gnb.ca/list/pois/ferryterminals?start=0&length=25&order%5Bi%5D=1&order%5Bdir%5D=asc).
 
-## Ideas (unscheduled)
+## 4. Feature 2: Gondola Point camera snapshot
 
-- [ ] Re-time reminders when the drive time changes (if the leave-by time moves by more than 2 min while the app is open).
-- [ ] "Daily commute" reminders: a repeating weekday reminder for a chosen sailing.
-- [ ] Traffic-aware drive times. That needs a keyed routing API (for example Mapbox or Google) behind a Netlify function.
-- [ ] Westfield ferry as a third route option, for trips toward Grand Bay-Westfield.
-- [ ] Saved places (Home, Work, School) for one-tap starts.
-- [ ] French version of the app (GNB schedules are bilingual).
-- [ ] iOS splash screens (`apple-touch-startup-image`) and a maskable icon with safe padding.
-- [ ] Feedback alerts: if real feedback keeps landing in Netlify's spam folder, push a notification to the owner's phone for every submission, reusing the reminder push setup.
+A **See the line** button that pops up the latest 511 camera image. Still image: `https://511.gnb.ca/map/Cctv/66` (camera site 57), refreshes every 15 s, timestamp burned in. [Camera page](https://511.gnb.ca/cctv?start=0&length=10&order%5Bi%5D=1&order%5Bdir%5D=asc&search=Gondola+Point).
+
+### Prep (can start now, local only)
+
+- [ ] Build the pop-up markup and styles: image, "taken at" time, "Image: 511 New Brunswick" link, a note that it only shows the Quispamsis side and is dark at night.
+- [ ] Build the failure state: "Camera unavailable" plus the 511 link.
+
+### After 511 says yes
+
+- [ ] Add the **See the line** button to the Gondola Point card in **Your routes**.
+- [ ] Also show it in the main answer when Gondola Point is recommended, and more prominently when feature 1 reports one boat.
+- [ ] Load the image only on tap with a plain `<img src="…/map/Cctv/66?t=…">` (not `fetch()`: 511's CORS header is malformed).
+- [ ] Test on the phone. Only if 511 blocks hot-linking, add a small Netlify proxy function.
+
+## 5. Seasonal (spring 2027)
+
+The 2026 season ends **2027-01-02**; after that the app shows the Princess as closed.
+
+- [ ] When GNB posts the spring notice (usually March or April), update `SEASONS` in `public/index.html` (see README, "Schedule data").
+- [ ] Check `ISLAND_SKIP` against the 2027 Kennebecasis Island table.
+- [ ] Before sharing again, check `docs/announcements/` still matches the app.
+
+## 6. Ideas (unscheduled, each split into steps)
+
+### Feedback alerts
+
+Useful now: Netlify's spam filter flags real feedback.
+
+- [ ] Add a Netlify function triggered on form submission (`submission-created`).
+- [ ] Have it send a push to the owner's phone, reusing the reminder push setup.
+- [ ] Test with a real submission, including one that lands in spam.
+
+### Re-time reminders when the drive time changes
+
+- [ ] When drive time is re-checked, compare the new leave-by time with the reminder's.
+- [ ] If it moved more than 2 min, reschedule the push and show a small "reminder moved" note.
+
+### Daily commute reminders
+
+- [ ] Add a "repeat on weekdays" option to a reminder.
+- [ ] Make the scheduler re-arm it for the next weekday sailing, skipping season closures.
+- [ ] Add a way to list and cancel repeating reminders.
+
+### Saved places (Home, Work, School)
+
+- [ ] Save the current start or destination under a name (stored on the device).
+- [ ] Show them as one-tap chips in the Trip planner.
+
+### iOS polish
+
+- [ ] Make a maskable icon with safe padding and add it to the manifest.
+- [ ] Add `apple-touch-startup-image` splash screens for common iPhone sizes.
+
+### Westfield ferry as a third route
+
+- [ ] Collect the Westfield (Grand Bay-Westfield) ferry schedule and season.
+- [ ] Add it to the route comparison for trips toward Grand Bay-Westfield.
+
+### Traffic-aware drive times
+
+- [ ] Compare Mapbox and Google pricing for about one routing call per app open.
+- [ ] Put the chosen API behind a Netlify function with a secret key; keep OSRM as the fallback.
+
+### French version
+
+- [ ] Move all app text into one strings table.
+- [ ] Add French strings (GNB schedules are bilingual) and a language toggle.
 
 ## Known limitations
 
@@ -78,3 +138,4 @@ A **See the line** button that pops up the latest 511 camera image, so people he
 - [x] Android phone testing over wireless debugging (see README, "Testing on an Android phone").
 - [x] Ready-to-share community posts in `docs/announcements/`.
 - [x] 511 data research and permission request (2026-11-30).
+- [x] Netlify plan upgraded (2026-11-30).
