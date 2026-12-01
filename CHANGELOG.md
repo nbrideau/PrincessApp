@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (not deployed yet)
+## 1.5.0 (2026-11-30)
 
 - Tidier layout. The walls of text at the bottom are gone. A short menu (**Options**, **Ferry info**, **Send feedback**, **About and privacy**) opens each one on its own. On phones, **Options** and **About** slide up as short panels, and **Ferry info** and **Send feedback** open as full-screen pages with a back arrow. The phone's Back button closes any of them. A tap outside never throws away a half-written feedback message. Options and feedback are no longer drop-downs.
 - **Next departures** shows the next 3 sailings, with **Show later sailings** for more.
