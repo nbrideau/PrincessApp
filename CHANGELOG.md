@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1 (2026-11-30)
+
+- The ferry map is about 50% taller, so the crossing and the boat's position are easier to read. Labels and the boat stay the same size, and on short screens (a phone turned sideways) the map shrinks so it never pushes the answer off the screen.
+- Less empty space at the top. The header subtitle is now one line (**Millidgeville ⇄ Summerville**), the gap above the answer is smaller, and the answer's label ("You can make the next ferry") sits between two thin lines that divide the header from the answer.
+- The drive-time line under the sailing time is slightly smaller.
+
 ## 1.5.0 (2026-11-30)
 
 - Tidier layout. The walls of text at the bottom are gone. A short menu (**Options**, **Ferry info**, **Send feedback**, **About and privacy**) opens each one on its own. On phones, **Options** and **About** slide up as short panels, and **Ferry info** and **Send feedback** open as full-screen pages with a back arrow. The phone's Back button closes any of them. A tap outside never throws away a half-written feedback message. Options and feedback are no longer drop-downs.

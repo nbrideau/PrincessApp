@@ -1,6 +1,6 @@
 # TODO
 
-Last tidied 2026-11-30. Live version: **v1.5.0** (deployed 2026-11-30). Netlify plan upgraded on 2026-11-30, so deploy credits are no longer tight.
+Last tidied 2026-11-30. Live version: **v1.5.1** (deployed 2026-11-30). Netlify plan upgraded on 2026-11-30, so deploy credits are no longer tight.
 
 ## At a glance
 
@@ -13,11 +13,11 @@ Last tidied 2026-11-30. Live version: **v1.5.0** (deployed 2026-11-30). Netlify 
 | Spring 2027 schedule | 3 | Until GNB's spring notice |
 | Ideas | 8 ideas, each split into steps | No |
 
-Deploys are still **batched** and only happen when the owner asks. Each production deploy bumps `VERSION` in `public/sw.js` (now `pfp-v10`) and the `package.json` version (now 1.5.0) once for the whole batch.
+Deploys are still **batched** and only happen when the owner asks. Each production deploy bumps `VERSION` in `public/sw.js` (now `pfp-v11`) and the `package.json` version (now 1.5.1) once for the whole batch.
 
 ## 1. Deploy what's queued
 
-Nothing queued. v1.5.0 (calmer layout, menu panels, centred answer, section bands) went live on 2026-11-30.
+Nothing queued. v1.5.1 (taller ferry map, labelled divider under the header, one-line subtitle) went live on 2026-11-30.
 
 ## 2. Waiting on someone else
 

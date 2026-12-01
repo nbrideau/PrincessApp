@@ -1,7 +1,7 @@
 // Caches the app shell so it opens instantly (and shows the schedule offline),
 // and shows leave-time push reminders sent by netlify/functions/send-reminders.mjs.
 // Bump VERSION whenever index.html changes so phones pick up the update.
-const VERSION = 'pfp-v10';
+const VERSION = 'pfp-v11';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
