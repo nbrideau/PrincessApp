@@ -84,7 +84,7 @@ You can open `public/index.html` straight from disk to work on the UI. GPS and r
 
 ### Testing on an Android phone (before deploying)
 
-This runs the app from this PC on a real phone over Wi-Fi, so nothing goes live and no Netlify deploy credits are used. Chrome treats `http://localhost` as a secure site, so GPS, the service worker, install and push all work.
+This runs the app from this PC on a real phone over Wi-Fi, so nothing goes live and no Netlify deploy credits are used. Firefox (and Chrome) treat `http://localhost` as a secure site, so GPS, the service worker, install and push all work.
 
 One-time setup:
 
@@ -98,10 +98,10 @@ Each session:
 adb devices                 # the phone should be listed as "device"
 npm run dev                 # local site + functions on http://localhost:8888
 npm run phone               # adb reverse: the phone's localhost:8888 -> this PC
-npm run phone:open          # opens the app in Chrome on the phone
+npm run phone:open          # opens the app in Firefox on the phone
 ```
 
-- **Debugging:** open `chrome://inspect` in Chrome on the PC to see the phone's page, its console and errors. **More tools → Sensors** can fake a GPS location, for example standing at a landing just before a sailing.
+- **Debugging:** in Firefox on the phone, turn on **Settings → Remote debugging via USB** (it also works over wireless debugging), then open `about:debugging` in Firefox on the PC to see the phone's page, its console and errors.
 - **Screenshot from the phone:** `adb exec-out screencap -p > screen.png`.
 - **Reminders locally:** `.env` holds a separate **test** VAPID key pair, which `netlify dev` uses instead of the production keys. The every-minute scheduler doesn't run locally, so set a reminder, then run `npm run send-reminders` to send whatever is due. Local reminders are stored in a local Blobs sandbox, separate from production.
 - `.env` is git-ignored. If it's missing, recreate it with `node -e "import('web-push').then(m=>console.log(m.generateVAPIDKeys()))"` and the two lines `VAPID_PUBLIC_KEY=...` and `VAPID_PRIVATE_KEY=...`.
@@ -146,7 +146,7 @@ Rotating the keys invalidates existing subscriptions. Each person just taps a be
 
 | Platform | Works? |
 | --- | --- |
-| Android, Chrome / Edge / Samsung Internet | Yes, in the browser or installed |
+| Android, Firefox / Chrome / Edge / Samsung Internet | Yes, in the browser or installed |
 | iPhone / iPad, iOS 16.4+ | Only after **Add to Home Screen**, opened from the home-screen icon |
 | Desktop Chrome / Edge / Firefox | Yes |
 | iPhone in a Safari tab | No (Apple restriction). The app tells you to install it first. |

@@ -8,7 +8,7 @@
     "deploy": "netlify deploy --prod",
     "dev": "netlify dev",
     "phone": "adb reverse tcp:8888 tcp:8888",
-    "phone:open": "adb shell am start -a android.intent.action.VIEW -d http://localhost:8888 com.android.chrome",
+    "phone:open": "adb shell am start -a android.intent.action.VIEW -d http://localhost:8888 org.mozilla.firefox",
     "send-reminders": "netlify functions:invoke send-reminders"
   },
   "dependencies": {
