@@ -148,6 +148,13 @@ footer a{color:inherit}
 .sig-name::after{content:"";display:block;height:2px;margin:2px 10px 0 20px;border-radius:2px;background:#c8322a;transform:rotate(1deg)}
 .sig-wave{width:64px;height:14px;opacity:.7;flex:none}.sig-wave.flip{transform:scaleX(-1)}
 .opt{transition:border-color .3s,box-shadow .3s}.opt.best{box-shadow:0 6px 20px light-dark(rgba(13,79,122,.14),rgba(0,0,0,.4))}
+/* Gondola Point camera pop-up: the 511 still image, loaded only when opened. */
+.cambtn{display:inline-flex;align-items:center;gap:8px;margin-top:10px}.cambtn[hidden]{display:none}
+.cam{margin:0}.cam-f{position:relative;aspect-ratio:640/385;border-radius:12px;overflow:hidden;background:#0b1720;display:grid;place-items:center}
+.cam-f img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;visibility:hidden;transition:opacity .3s}.cam-f img.ok{opacity:1;visibility:visible}
+.cam-st{color:#cfe0eb;font-size:15px;padding:12px;text-align:center}.cam-st[hidden]{display:none}
+.cam figcaption{font-size:14px;color:var(--mute);margin-top:8px;text-align:center}
+.cam-err{text-align:center}.cam-err[hidden]{display:none}.cam-err b{display:block;font:700 22px/1.2 "Barlow Condensed",sans-serif;margin-bottom:4px;color:#fff}
 footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netlify's floating badge so the signature stays visible */
 @media (prefers-reduced-motion:reduce){.verdict,#boat,.opt,.chev,.acc::details-content{transition:none}dialog.sheet[open]{animation:none}.vtext,.wv,.bob,.pulse{animation:none}}
 </style>
@@ -159,7 +166,7 @@ footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netli
   <div class="vtext" id="vText" aria-live="polite">
     <div class="k" id="vK">Waiting for your location</div>
     <div class="trow"><div class="big" id="vBig">—</div><div class="count" id="vCount"></div></div>
-    <div class="row rrow"><button type="button" class="rbtn" id="remBtn" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.3 15.4A1 1 0 0 0 5.2 17h13.6a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6Zm-2.4 15.5a2.5 2.5 0 0 0 4.8 0Z" fill="currentColor"/></svg><span>Remind me when to leave</span></button><span class="rinfo" id="remInfo"></span></div>
+    <div class="row rrow"><button type="button" class="rbtn" id="remBtn" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.3 15.4A1 1 0 0 0 5.2 17h13.6a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6Zm-2.4 15.5a2.5 2.5 0 0 0 4.8 0Z" fill="currentColor"/></svg><span>Remind me when to leave</span></button><span class="rinfo" id="remInfo"></span><button type="button" class="rbtn" id="camTop" data-dlg="dlgCam" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h3l1.6-2h6.8L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Zm8 3a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" fill="currentColor"/></svg><span>See the line at Gondola Point</span></button></div>
     <div class="net" id="netNote" role="status" hidden><b>The free map service is busy right now.</b> Drive times below are rough estimates, so leave a few extra minutes. <button type="button" id="netRetry">Try again</button></div>
     <div class="sub" id="vSub">Finding your location… You can also open <b>Trip planner</b> below to search an address.</div>
   </div>
@@ -274,7 +281,7 @@ footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netli
   <h3>What the app can’t see</h3>
   <p>Weather, ice, breakdowns and one-boat days. Before you leave, check <a href="https://511.gnb.ca/list/pois/ferryterminals?start=0&amp;length=25&amp;order%5Bi%5D=1&amp;order%5Bdir%5D=asc" target="_blank" rel="noopener">511 ferry status</a>, call 511, or see <a href="https://www.gnb.ca/en/topic/driving-transportation/bridges-ferries/ferries.html" target="_blank" rel="noopener">gnb.ca ferries</a>.</p>
   <h3>Where the data comes from</h3>
-  <p class="hint">Schedule: NB Department of Transportation and Infrastructure, 2026 seasonal ferry notice. Drive times: OpenStreetMap (OSRM), without live traffic. Address search: Nominatim.</p>
+  <p class="hint">Schedule: NB Department of Transportation and Infrastructure, 2026 seasonal ferry notice. Drive times: OpenStreetMap (OSRM), without live traffic. Address search: Nominatim. Gondola Point camera: 511 New Brunswick.</p>
 </div></dialog>
 
 <dialog class="sheet full" id="dlgFb" aria-labelledby="dlgFbH"><div class="dlg-h"><button type="button" class="bk" data-close aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="dlgFbH">Send feedback</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div><div class="dlg-b">
@@ -301,6 +308,24 @@ footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netli
     <div class="fbDone" id="fbDone" hidden><p><b>Thank you!</b> Your message was sent.</p><div class="row"><button type="button" class="pri" data-close>Close</button><button type="button" id="fbAgain">Send another</button></div></div>
 </div></dialog>
 
+<dialog class="sheet" id="dlgCam" aria-labelledby="dlgCamH"><div class="dlg-h"><h2 id="dlgCamH">Gondola Point line</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div><div class="dlg-b">
+  <figure class="cam">
+    <div class="cam-f">
+      <img id="camImg" alt="511 camera view of the road down to the Gondola Point ferry, Quispamsis side">
+      <div class="cam-st" id="camWait" role="status">Loading the camera picture…</div>
+      <div class="cam-st cam-err" id="camErr" hidden><b>Camera unavailable</b>The picture didn’t load. Try again in a minute, or check the camera on 511.</div>
+    </div>
+    <figcaption id="camCap">The camera’s own date and time are printed in the top corner of the picture.</figcaption>
+  </figure>
+  <ul class="hint" style="margin-top:10px">
+    <li>Shows only the <b>Quispamsis side</b> (the road down to the Rothesay landing), not the peninsula side.</li>
+    <li>At night the picture is very dark, with only headlights.</li>
+    <li>A new picture comes in about every 15 seconds, but it can be a few minutes old.</li>
+  </ul>
+  <p class="fine"><a href="https://511.gnb.ca/cctv?start=0&amp;length=10&amp;order%5Bi%5D=1&amp;order%5Bdir%5D=asc&amp;search=Gondola+Point" target="_blank" rel="noopener">Image: 511 New Brunswick ↗</a></p>
+  <div class="row"><button type="button" class="pri" data-close>Done</button><button type="button" id="camNew">Get a newer picture</button></div>
+</div></dialog>
+
 <dialog class="sheet" id="dlgAbout" aria-labelledby="dlgAboutH"><div class="dlg-h"><h2 id="dlgAboutH">About and privacy</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div><div class="dlg-b">
   <p>Made by Victoria for family, friends and neighbours. It isn’t an official service and isn’t affiliated with the Government of New Brunswick.</p>
   <h3>Your privacy</h3>
@@ -308,6 +333,7 @@ footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netli
     <li>Your location isn’t stored or shared. It’s only sent as map coordinates to OpenStreetMap’s free routing service to work out drive times.</li>
     <li>Reminders keep just the notification time and text until they’re sent.</li>
     <li>Feedback goes only to the app’s maker.</li>
+    <li>The Gondola Point camera picture loads straight from 511 New Brunswick, and only when you tap <b>See the line</b>.</li>
   </ul>
   <div class="row"><button type="button" data-dlg="dlgFb">Send feedback</button><button type="button" data-dlg="dlgNew">What’s new</button></div>
   <p class="ver">Version <span class="appVer"></span></p>
@@ -517,6 +543,7 @@ function tick(){
 // ---- planning + render ----
 function render(){
   const now=Date.now(), V=$('verdict'), buf=+$('buf').value; leaveAt=null; plan=null; scene(now); sums();
+  $('camTop').hidden=true;
   if(!origin||!routes){V.className='verdict idle';tick();return}
   const {D,side,dside}=routes, near=side==='P'?'S':'M', far=side==='P'?'M':'S', gN=side==='P'?'GP':'GR', gF=side==='P'?'GR':'GP';
   const toFar=dest?D[far+'d']:0, toGF=dest?D[gF+'d']:gpBack(gF,far);
@@ -540,6 +567,7 @@ function render(){
     big.textContent=best==='G'?'Gondola Point':(catchT?'Take the '+tm(catchT):'Gondola Point');
     sub.innerHTML='You’d reach the landing about <b>'+dur(late)+'</b> after it leaves. '+(catchT?'The next ferry you can make is <b>'+tm(catchT)+'</b> ('+fmtD.format(new Date(catchT))+'). ':'')+
       (best==='G'?'Going around by Gondola Point gets you there around <b>'+tm(gArr)+'</b>'+(pArr?', <b>'+dur((pArr-gArr)/6e4)+'</b> sooner.':'.'):'Waiting for it still beats Gondola Point.');}
+  $('camTop').hidden=big.textContent!=='Gondola Point'; // when feature 1 reports one boat, show it there too
   const sig=V.className+big.textContent;if(sig!==lastSig){lastSig=sig;const v=$('vText');v.style.animation='none';void v.offsetWidth;v.style.animation=''}
   tick();
   // options
@@ -549,7 +577,7 @@ function render(){
     {k:'G',h:'Gondola Point ferry',arr:gArr,steps:[`Drive ${dur(D['o'+gN]/60)} to ${T[gN].name}`,`About ${GP_WAIT} min wait + ${GP_CROSS} min crossing (24 h service)`,`Drive ${dur(toGF/60)} to ${destName}`]}
   ].map(o=>`<div class="opt${o.k===best?' best':''}"><h3>${o.h}${o.k===best?'<span class="tag">Fastest</span>':''}</h3>
     <div class="t">${o.arr&&isFinite(o.arr)?'Arrive '+tm(o.arr):'Not available'}</div><div class="hint">${o.arr&&isFinite(o.arr)?dur((o.arr-now)/6e4)+' from now':''}</div>
-    <ul>${o.steps.map(s=>'<li>'+esc(s)+'</li>').join('')}</ul></div>`).join('');
+    <ul>${o.steps.map(s=>'<li>'+esc(s)+'</li>').join('')}</ul>${o.k==='G'?CAM_BTN:''}</div>`).join('');
   // board
   const soon=deps.filter(t=>t>=now-6e4),mb=$('moreDeps');
   mb.hidden=soon.length<=BOARD_SHORT;mb.textContent=boardAll?'Show fewer sailings':'Show later sailings';mb.setAttribute('aria-expanded',boardAll);
@@ -637,13 +665,33 @@ $('fbForm').addEventListener('submit',async e=>{
   finally{$('fbSend').disabled=false}
 });
 $('fbAgain').onclick=()=>{$('fbDone').hidden=true;$('fbForm').hidden=false;$('fbMsg').focus()};
+// ---- Gondola Point camera (511 NB still image, camera site 57) ----
+// A plain <img>, not fetch(): 511's CORS header is malformed. Loaded only when the pop-up opens;
+// the ?t= stamp gets a fresh picture, reused if reopened within 15 s (511 refreshes about that often).
+const CAM_URL='https://511.gnb.ca/map/Cctv/66';
+const CAM_BTN=`<button type="button" class="cambtn" data-dlg="dlgCam"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h3l1.6-2h6.8L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Zm8 3a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" fill="currentColor"/></svg><span>See the line</span></button>`;
+let camAt=0,camT=null;
+function loadCam(force){
+  const img=$('camImg'),now=Date.now();
+  if(!force&&img.classList.contains('ok')&&now-camAt<15e3)return;
+  camAt=now;img.classList.remove('ok');$('camErr').hidden=true;$('camWait').hidden=false;$('camNew').disabled=true;
+  $('camCap').textContent='The camera’s own date and time are printed in the top corner of the picture.';
+  clearTimeout(camT);camT=setTimeout(()=>fail(),15e3);
+  const fail=()=>{clearTimeout(camT);img.onload=img.onerror=null;img.removeAttribute('src');img.classList.remove('ok');$('camCap').textContent='';$('camWait').hidden=true;$('camErr').hidden=false;$('camNew').disabled=false;camAt=0};
+  img.onload=()=>{clearTimeout(camT);if(!img.naturalWidth)return fail();img.classList.add('ok');$('camWait').hidden=true;$('camNew').disabled=false;
+    $('camCap').textContent='Picture loaded at '+tm(Date.now())+'. The camera’s own time is printed in the top corner.'};
+  img.onerror=fail;
+  img.src=CAM_URL+'?t='+now;
+}
+$('camNew').onclick=()=>loadCam(true);
+
 // ---- pop-up panels (Options, Ferry info, Feedback, About) ----
 function openDlg(id){const d=$(id);if(!d||d.open)return;
   const cur=document.querySelector('dialog[open]');
   if(cur){cur.dataset.swap='1';cur.close()} // swap panels without stacking history
   else history.pushState({dlg:id},'');
   if(cur)history.replaceState({dlg:id},'');
-  d.showModal();d.querySelector('.dlg-b').scrollTop=0}
+  d.showModal();d.querySelector('.dlg-b').scrollTop=0;if(id==='dlgCam')loadCam(false)}
 for(const d of document.querySelectorAll('dialog.sheet')){
   d.addEventListener('click',e=>{if(e.target.closest('[data-close]')||(e.target===d&&!(d.id==='dlgFb'&&$('fbMsg').value.trim())))d.close()});
   d.addEventListener('close',()=>{if(d.dataset.swap){delete d.dataset.swap;return}

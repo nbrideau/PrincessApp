@@ -8,7 +8,7 @@ Last tidied 2026-11-30. Live version: **v1.6.1** (deployed 2026-11-30). Netlify 
 | --- | --- | --- |
 | Deploy what’s queued | 0 | Nothing queued |
 | Live ferry status from 511 (feature 1) | 4 prep, 5 after reply | Mostly on the 511 reply |
-| Gondola Point camera (feature 2) | 2 prep, 4 after reply | Mostly on the 511 reply |
+| Gondola Point camera (feature 2) | Built on branch `feature/gondola-camera`; phone test left | On the 511 reply to merge |
 | GitHub backup | 3 | On the GitHub account fix |
 | Spring 2027 schedule | 3 | Until GNB's spring notice |
 | Ideas | 8 ideas, each split into steps | No |
@@ -50,18 +50,19 @@ Source details: README, "511 NB data for future features". Human page: [511 NB f
 
 ## 4. Feature 2: Gondola Point camera snapshot
 
-A **See the line** button that pops up the latest 511 camera image. Still image: `https://511.gnb.ca/map/Cctv/66` (camera site 57), refreshes every 15 s, timestamp burned in. [Camera page](https://511.gnb.ca/cctv?start=0&length=10&order%5Bi%5D=1&order%5Bdir%5D=asc&search=Gondola+Point).
+A **See the line** button that pops up the latest 511 camera image. **Built on branch `feature/gondola-camera` (not merged, not deployed)** so it can be dropped if 511 says no. Merge into `main` only once 511 agrees. Still image: `https://511.gnb.ca/map/Cctv/66` (camera site 57), refreshes every 15 s, timestamp burned in. [Camera page](https://511.gnb.ca/cctv?start=0&length=10&order%5Bi%5D=1&order%5Bdir%5D=asc&search=Gondola+Point).
 
 ### Prep (can start now, local only)
 
-- [ ] Build the pop-up markup and styles: image, "taken at" time, "Image: 511 New Brunswick" link, a note that it only shows the Quispamsis side and is dark at night.
-- [ ] Build the failure state: "Camera unavailable" plus the 511 link.
+- [x] Build the pop-up markup and styles: image, "taken at" time, "Image: 511 New Brunswick" link, a note that it only shows the Quispamsis side and is dark at night.
+- [x] Build the failure state: "Camera unavailable" plus the 511 link.
 
 ### After 511 says yes
 
-- [ ] Add the **See the line** button to the Gondola Point card in **Your routes**.
-- [ ] Also show it in the main answer when Gondola Point is recommended, and more prominently when feature 1 reports one boat.
-- [ ] Load the image only on tap with a plain `<img src="…/map/Cctv/66?t=…">` (not `fetch()`: 511's CORS header is malformed).
+- [x] Add the **See the line** button to the Gondola Point card in **Your routes**.
+- [x] Also show it in the main answer when Gondola Point is recommended.
+- [ ] Show it more prominently when feature 1 reports one boat (once feature 1 exists).
+- [x] Load the image only on tap with a plain `<img src="…/map/Cctv/66?t=…">` (not `fetch()`: 511's CORS header is malformed).
 - [ ] Test on the phone. Only if 511 blocks hot-linking, add a small Netlify proxy function.
 
 ## 5. Seasonal (spring 2027)
