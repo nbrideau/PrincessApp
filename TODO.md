@@ -1,25 +1,23 @@
 # TODO
 
-Last tidied 2026-11-30. Live version: **v1.4.0**. Netlify plan upgraded on 2026-11-30, so deploy credits are no longer tight.
+Last tidied 2026-11-30. Live version: **v1.5.0** (deployed 2026-11-30). Netlify plan upgraded on 2026-11-30, so deploy credits are no longer tight.
 
 ## At a glance
 
 | Group | Open tasks | Blocked? |
 | --- | --- | --- |
-| Deploy what's queued | 3 | No, just say "deploy" |
+| Deploy what's queued | 0 | Nothing queued |
 | Live ferry status from 511 (feature 1) | 4 prep, 5 after reply | Mostly on the 511 reply |
 | Gondola Point camera (feature 2) | 2 prep, 4 after reply | Mostly on the 511 reply |
 | GitHub backup | 3 | On the GitHub account fix |
 | Spring 2027 schedule | 3 | Until GNB's spring notice |
 | Ideas | 8 ideas, each split into steps | No |
 
-Deploys are still **batched** and only happen when the owner asks. Each production deploy bumps `VERSION` in `public/sw.js` (now `pfp-v9`) and the `package.json` version (now 1.4.0) once for the whole batch.
+Deploys are still **batched** and only happen when the owner asks. Each production deploy bumps `VERSION` in `public/sw.js` (now `pfp-v10`) and the `package.json` version (now 1.5.0) once for the whole batch.
 
-## 1. Deploy what's queued (ready now)
+## 1. Deploy what's queued
 
-- [ ] Smoke-test the **Check live ferry status on 511** footer button and the one-boat note on the phone (CHANGELOG "Unreleased").
-- [ ] Bump `public/sw.js` to `pfp-v10` and `package.json` to 1.4.1; move the CHANGELOG "Unreleased" entry under 1.4.1 and tag `v1.4.1`.
-- [ ] Run `npx netlify-cli deploy --prod`, then open the live site on the phone to check it updated.
+Nothing queued. v1.5.0 (calmer layout, menu panels, centred answer, section bands) went live on 2026-11-30.
 
 ## 2. Waiting on someone else
 
@@ -139,3 +137,4 @@ Useful now: Netlify's spam filter flags real feedback.
 - [x] Ready-to-share community posts in `docs/announcements/`.
 - [x] 511 data research and permission request (2026-11-30).
 - [x] Netlify plan upgraded (2026-11-30).
+- [x] v1.5.0 (2026-11-30): interface reorganized. Menu with Options and About sheets, full-screen Ferry info and Send feedback on phones, centred answer, 3 departures, softer red, section bands.
