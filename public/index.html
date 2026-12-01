@@ -43,9 +43,9 @@ header p{margin:2px 0 0;opacity:.85;font-size:15px}
 .bell.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;max-width:min(92vw,520px);background:#10202c;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.35);transition:opacity .25s,transform .25s;z-index:9}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.scene{margin:0}.scene svg{display:block;width:100%;height:auto;aspect-ratio:600/220;border-radius:14px;background:rgba(0,0,0,.14)}
+.scene{margin:0}.scene svg{display:block;width:min(100%,calc(38vh*600/330));margin-inline:auto;height:auto;aspect-ratio:600/330;border-radius:14px;background:rgba(0,0,0,.14)}
 .scene figcaption{font-size:14px;opacity:.9;margin-top:6px}
-.wv{animation:drift 7s linear infinite}.wv2{animation-duration:11s;animation-direction:reverse}@keyframes drift{to{transform:translateX(-60px)}}
+.wv{animation:drift 7s linear infinite}.wv2{animation-duration:11s;animation-direction:reverse}.wv3{animation-duration:9s}@keyframes drift{to{transform:translateX(-60px)}}
 .bob{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-1.5px) rotate(-1.5deg)}}
 .pulse{animation:pulse 2s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pulse{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(3)}}
 #boat{transition:transform 1s linear}
@@ -159,30 +159,31 @@ footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netli
     <div class="sub" id="vSub">Finding your location… You can also open <b>Trip planner</b> below to search an address.</div>
   </div>
   <figure class="scene">
-    <svg viewBox="0 0 600 220" role="img" aria-label="Map of the crossing with the ferry's estimated position">
+    <svg viewBox="0 0 600 330" role="img" aria-label="Map of the crossing with the ferry's estimated position">
       <defs>
         <path id="tree" d="M0,-14 L7,0 H-7 Z"/>
-        <clipPath id="riv"><path d="M0,58 C120,70 260,45 360,60 C420,70 480,50 600,40 V148 C560,150 500,160 430,165 C260,175 120,160 0,170 Z"/></clipPath>
+        <clipPath id="riv"><path d="M0,87 C120,105 260,68 360,90 C420,105 480,75 600,60 V222 C560,225 500,240 430,248 C260,263 120,240 0,255 Z"/></clipPath>
       </defs>
-      <path d="M0,58 C120,70 260,45 360,60 C420,70 480,50 600,40 V148 C560,150 500,160 430,165 C260,175 120,160 0,170 Z" fill="rgba(255,255,255,.10)"/>
+      <path d="M0,87 C120,105 260,68 360,90 C420,105 480,75 600,60 V222 C560,225 500,240 430,248 C260,263 120,240 0,255 Z" fill="rgba(255,255,255,.10)"/>
       <g clip-path="url(#riv)" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2" stroke-linecap="round">
-        <path class="wv" d="M0,95 q15,-6 30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0"/>
-        <path class="wv wv2" d="M-30,132 q15,-6 30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0"/>
+        <path class="wv" d="M0,128 q15,-6 30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0"/>
+        <path class="wv wv2" d="M-30,176 q15,-6 30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0"/>
+        <path class="wv wv3" d="M-15,222 q15,-6 30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0"/>
       </g>
-      <path d="M0,0 H600 V40 C480,50 420,70 360,60 C260,45 120,70 0,58 Z" fill="rgba(0,0,0,.20)"/>
-      <path d="M0,220 V170 C120,160 260,175 430,165 C500,160 560,150 600,148 V220 Z" fill="rgba(0,0,0,.24)"/>
-      <ellipse cx="190" cy="108" rx="62" ry="14" fill="rgba(0,0,0,.20)"/>
-      <g fill="rgba(255,255,255,.30)"><use href="#tree" x="40" y="44"/><use href="#tree" x="58" y="47"/><use href="#tree" x="120" y="44"/><use href="#tree" x="250" y="40"/><use href="#tree" x="268" y="43"/><use href="#tree" x="548" y="36"/><use href="#tree" x="572" y="34"/><use href="#tree" x="170" y="104"/><use href="#tree" x="190" y="102"/><use href="#tree" x="210" y="104"/></g>
-      <g fill="rgba(255,255,255,.26)"><rect x="480" y="168" width="14" height="22"/><rect x="498" y="160" width="10" height="30"/><rect x="512" y="172" width="18" height="18"/><rect x="534" y="156" width="12" height="34"/><rect x="550" y="166" width="20" height="24"/><rect x="574" y="152" width="10" height="38"/></g>
-      <path d="M362,64 L428,160" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-dasharray="4 6" fill="none"/>
-      <rect x="352" y="54" width="20" height="8" rx="2" fill="#fff" opacity=".85"/><rect x="418" y="160" width="20" height="8" rx="2" fill="#fff" opacity=".85"/>
+      <path d="M0,0 H600 V60 C480,75 420,105 360,90 C260,68 120,105 0,87 Z" fill="rgba(0,0,0,.20)"/>
+      <path d="M0,330 V255 C120,240 260,263 430,248 C500,240 560,225 600,222 V330 Z" fill="rgba(0,0,0,.24)"/>
+      <ellipse cx="190" cy="162" rx="62" ry="20" fill="rgba(0,0,0,.20)"/>
+      <g fill="rgba(255,255,255,.30)"><use href="#tree" x="40" y="68"/><use href="#tree" x="58" y="72"/><use href="#tree" x="120" y="70"/><use href="#tree" x="250" y="62"/><use href="#tree" x="268" y="66"/><use href="#tree" x="548" y="58"/><use href="#tree" x="572" y="55"/><use href="#tree" x="170" y="158"/><use href="#tree" x="190" y="155"/><use href="#tree" x="210" y="158"/></g>
+      <g fill="rgba(255,255,255,.26)"><rect x="480" y="252" width="14" height="33"/><rect x="498" y="240" width="10" height="45"/><rect x="512" y="258" width="18" height="27"/><rect x="534" y="234" width="12" height="51"/><rect x="550" y="249" width="20" height="36"/><rect x="574" y="228" width="10" height="57"/></g>
+      <path d="M362,94 L428,240" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-dasharray="4 6" fill="none"/>
+      <rect x="352" y="84" width="20" height="8" rx="2" fill="#fff" opacity=".85"/><rect x="418" y="240" width="20" height="8" rx="2" fill="#fff" opacity=".85"/>
       <g fill="#fff" font-family="Barlow,sans-serif" font-weight="600" font-size="22">
-        <text x="380" y="30">Summerville</text><text x="300" y="206" text-anchor="end">Millidgeville</text>
-        <text x="190" y="140" text-anchor="middle" font-size="16" opacity=".85">Kennebecasis Island</text>
+        <text x="380" y="45">Summerville</text><text x="300" y="306" text-anchor="end">Millidgeville</text>
+        <text x="190" y="204" text-anchor="middle" font-size="16" opacity=".85">Kennebecasis Island</text>
       </g>
-      <path d="M302,201 C350,201 400,195 415,170" stroke="rgba(255,255,255,.5)" stroke-width="1.2" fill="none"/>
+      <path d="M302,300 C350,300 400,292 422,252" stroke="rgba(255,255,255,.5)" stroke-width="1.2" fill="none"/>
       <g id="you" style="display:none"><circle class="pulse" r="7" fill="#f0b429"/><circle r="7" fill="#f0b429" stroke="#fff" stroke-width="2.5"/><text x="13" y="7" fill="#fff" font-family="Barlow,sans-serif" font-weight="700" font-size="20">You</text></g>
-      <g id="boat" transform="translate(362,60)"><g class="bob"><rect x="-8" y="-12" width="16" height="8" rx="1.5" fill="#fff"/><rect x="-5" y="-10" width="3" height="3" fill="#0d4f7a"/><rect x="2" y="-10" width="3" height="3" fill="#0d4f7a"/><path d="M-19,-4 H19 L14,6 H-14 Z" fill="#fff"/><path d="M-16.5,1 H16.5 L14,6 H-14 Z" fill="#c8322a"/></g></g>
+      <g id="boat" transform="translate(362,90)"><g class="bob"><rect x="-8" y="-12" width="16" height="8" rx="1.5" fill="#fff"/><rect x="-5" y="-10" width="3" height="3" fill="#0d4f7a"/><rect x="2" y="-10" width="3" height="3" fill="#0d4f7a"/><path d="M-19,-4 H19 L14,6 H-14 Z" fill="#fff"/><path d="M-16.5,1 H16.5 L14,6 H-14 Z" fill="#c8322a"/></g></g>
     </svg>
     <figcaption id="ferryNow">Ferry position estimated from the timetable.</figcaption>
   </figure>
@@ -447,7 +448,7 @@ function remUI(now){
   info.innerHTML=r?'Reminder set for <b>'+tm(r.at)+'</b><button type="button" id="remX">Cancel</button>':'';
   if(r)$('remX').onclick=()=>cancelRem(dep);
 }
-const PS={x:362,y:60},PM={x:428,y:160},PI={x:238,y:100};
+const PS={x:362,y:90},PM={x:428,y:240},PI={x:238,y:150};
 function scene(now){
   const p=parts(now),sd=dayDeps('S',p.y,p.m,p.d),md=dayDeps('M',p.y,p.m,p.d),k=key(p.y,p.m,p.d),s=SEASONS.find(x=>k>=x.open&&k<=x.close);
   const mins=p.h*60+p.mi+p.s/60, last=a=>a.filter(t=>t<=now).pop(), ls=last(sd), lm=last(md), Q=15*6e4;
@@ -461,7 +462,7 @@ function scene(now){
   else{const n=sd.find(t=>t>now);txt=n?'The ferry is at Summerville and leaves at '+tm(n)+'.':'Service is over for the night. The ferry is tied up at Summerville.'}
   $('boat').setAttribute('transform','translate('+pos.x.toFixed(1)+','+pos.y.toFixed(1)+')');
   $('ferryNow').textContent=txt+' Estimated from the timetable.';
-  const y=$('you');if(routes){y.style.display='';y.setAttribute('transform',routes.side==='P'?'translate(300,30)':'translate(130,194)')}else y.style.display='none';
+  const y=$('you');if(routes){y.style.display='';y.setAttribute('transform',routes.side==='P'?'translate(300,45)':'translate(130,296)')}else y.style.display='none';
 }
 function tick(){
   remUI(Date.now());
