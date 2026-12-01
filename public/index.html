@@ -316,24 +316,22 @@ footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netli
 <dialog class="sheet full" id="dlgNew" aria-labelledby="dlgNewH"><div class="dlg-h"><button type="button" class="bk" data-close aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="dlgNewH">What’s new</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div><div class="dlg-b">
   <h3 class="wn-v">Version 1.6.0 <span class="hint">Nov 30, 2026</span></h3>
   <ul>
-    <li>This <b>What’s new</b> page. The version number is at the bottom of the app and in <b>About and privacy</b>. After an update, a short note at the bottom of the screen links here.</li>
+    <li>This <b>What’s new</b> page, so you can see what changed after an update.</li>
   </ul>
   <h3 class="wn-v">Version 1.5.1 <span class="hint">Nov 30, 2026</span></h3>
   <ul>
     <li>A bigger river map, so it’s easier to see where the ferry is.</li>
-    <li>Less empty space at the top, so more of the answer fits on your screen.</li>
   </ul>
   <h3 class="wn-v">Version 1.5.0 <span class="hint">Nov 30, 2026</span></h3>
   <ul>
-    <li>A tidier page. <b>Options</b>, <b>Ferry info</b>, <b>Send feedback</b> and <b>About</b> each open on their own from the menu, and your phone’s Back button closes them.</li>
-    <li>The answer at the top is centred, with the <b>Leave in</b> countdown beside the sailing time.</li>
-    <li><b>Next departures</b> shows the next 3 sailings, with <b>Show later sailings</b> for more.</li>
+    <li><b>Show later sailings</b> under <b>Next departures</b>.</li>
     <li>A <b>Live status on 511</b> button, for closures and delays the app can’t see.</li>
+    <li>Your phone’s Back button closes <b>Options</b>, <b>Ferry info</b>, <b>Send feedback</b> and <b>About</b>.</li>
   </ul>
   <h3 class="wn-v">Version 1.4.0 <span class="hint">Nov 30, 2026</span></h3>
   <ul>
     <li>Your location is checked once when you open the app, instead of being followed the whole time. That saves battery.</li>
-    <li>New <b>Send feedback</b> form, and an <b>About and privacy</b> note.</li>
+    <li>New <b>Send feedback</b> form.</li>
   </ul>
   <div class="row"><button type="button" class="pri" data-close>Done</button></div>
 </div></dialog>
@@ -361,13 +359,15 @@ const CROSS=15, GP_CROSS=5, GP_WAIT=10;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('pfp.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pfp.'+k,JSON.stringify(v))}catch(e){}}};
-// Bump APP_VERSION with each release and add its notes to the What's new panel (dlgNew).
+// Bump APP_VERSION with each release. List only usable features and noticeable fixes in What's new (dlgNew);
+// the one-time update note shows only when that panel has an entry for APP_VERSION.
 const APP_VERSION='1.6.0';
 {let returning=false;try{returning=Object.keys(localStorage).some(k=>k.startsWith('pfp.'))}catch(e){}
  const seen=store.get('seenVer',null);
  for(const el of document.querySelectorAll('.appVer'))el.textContent=APP_VERSION;
  if(seen!==APP_VERSION){store.set('seenVer',APP_VERSION);
-  if(seen||returning)setTimeout(()=>{const t=$('toast');t.textContent='Updated to version '+APP_VERSION+'.';
+  const listed=[...document.querySelectorAll('#dlgNew h3')].some(h=>h.textContent.startsWith('Version '+APP_VERSION+' '));
+  if((seen||returning)&&listed)setTimeout(()=>{const t=$('toast');t.textContent='Updated to version '+APP_VERSION+'.';
    const b=document.createElement('button');b.type='button';b.className='linkbtn';b.dataset.dlg='dlgNew';b.textContent='What’s new';b.addEventListener('click',()=>t.classList.remove('show'));t.append(b);
    t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),12000)},1500)}}
 

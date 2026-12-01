@@ -13,7 +13,7 @@ Last tidied 2026-11-30. Live version: **v1.6.0** (deployed 2026-11-30). Netlify 
 | Spring 2027 schedule | 3 | Until GNB's spring notice |
 | Ideas | 8 ideas, each split into steps | No |
 
-Deploys are still **batched** and only happen when the owner asks. Each production deploy bumps `VERSION` in `public/sw.js` (now `pfp-v12`) and the `package.json` version (now 1.6.0) once for the whole batch. It also sets `APP_VERSION` in `public/index.html` and adds a plain-language entry to the **What’s new** panel (`dlgNew`), which users see after an update.
+Deploys are still **batched** and only happen when the owner asks. Each production deploy bumps `VERSION` in `public/sw.js` (now `pfp-v12`) and the `package.json` version (now 1.6.0) once for the whole batch. It also sets `APP_VERSION` in `public/index.html` and adds a plain-language entry to the **What’s new** panel (`dlgNew`), which users see after an update. List only new features users can use and bug fixes they'd notice, never layout or spacing tweaks; if a release has none, skip its entry.
 
 ## 1. Deploy what's queued
 
