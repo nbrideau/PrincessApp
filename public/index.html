@@ -65,11 +65,30 @@ input,select{font:16px Barlow,sans-serif;min-height:44px;padding:0 12px;border-r
 input[type=text]{flex:1 1 150px}
 textarea{width:100%;font:16px/1.45 Barlow,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;min-height:110px}
 textarea:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
-.acc.fb{margin-top:12px}.acc-b form input[type=text],.acc-b form input[type=email]{width:100%}
+.dlg-b form input[type=text],.dlg-b form input[type=email]{width:100%}
 .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.fbDone{margin:14px 0 12px;font-size:16px}.fbDone[hidden]{display:none}.fbDone button{margin-left:8px;min-height:40px}
-.about{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
-.status511{margin:4px 0 14px}.status511 .btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink);border-color:var(--blue)}
+.fbDone{font-size:17px}.fbDone[hidden]{display:none}
+.live{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 0;color:var(--mute);font-size:14px;line-height:1.35}.live span{flex:1 1 220px}
+.live .btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink);border-color:var(--blue);flex:none}
+.more{margin-top:10px;width:100%;background:transparent;color:light-dark(#0d4f7a,#9cc8e8);border-style:dashed}
+/* The menu reuses the accordion bar look: title left, one-line summary right. */
+.menu{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px 8px 16px;border:0;border-radius:0;background:transparent;text-align:left;font-weight:400}
+.menu button+button{border-top:1px solid var(--line)}
+/* Pop-up panels: a bottom sheet on phones, a centred card on wider screens. */
+dialog.sheet{padding:0;border:0;border-radius:18px;width:min(560px,calc(100vw - 32px));max-height:min(86dvh,720px);background:var(--bg);color:var(--ink);box-shadow:0 18px 60px rgba(0,0,0,.4)}
+dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .22s ease-out}
+dialog.sheet::backdrop{background:rgba(5,15,22,.55)}
+@keyframes pop{from{opacity:0;transform:translateY(16px)}}
+@media (max-width:640px){dialog.sheet{width:100%;max-width:100%;margin:auto 0 0;border-radius:18px 18px 0 0;max-height:90dvh}}
+.dlg-h{display:flex;align-items:center;gap:12px;padding:14px 12px 10px 20px;border-bottom:1px solid var(--line)}.dlg-h h2{flex:1;margin:0}
+.x{width:44px;padding:0;font-size:18px;background:transparent;border-color:transparent}
+.dlg-b{overflow:auto;padding:16px 20px calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.dlg-b h3{font:700 19px/1.1 "Barlow Condensed",sans-serif;margin:18px 0 6px}.dlg-b h3:first-child{margin-top:0}
+.dlg-b ul{margin:0;padding-left:20px}.dlg-b li+li{margin-top:4px}.dlg-b p{margin:0 0 10px}.dlg-b a{color:inherit}
+.dlg-b>.row:last-child{margin-top:16px}
+html:has(dialog[open]){overflow:hidden}
+.fine{text-align:center;margin:10px 0 0}
 .field{margin-bottom:16px}.field label{display:block;font-weight:600;margin-bottom:6px}
 .hint{color:var(--mute);font-size:14px}
 .res{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -91,7 +110,7 @@ tr.first td.tm{color:var(--blue)}
 .pill{display:inline-block;font-size:14px;font-weight:600;border-radius:99px;padding:2px 10px;white-space:nowrap}
 .pill.y{background:light-dark(#dbe9f3,#123a55);color:light-dark(#0d4f7a,#cfe6f7)}.pill.n{background:light-dark(#f8dedc,#4a1d1a);color:light-dark(#a3241d,#ffd2cd)}
 .status{font-size:14px;color:var(--mute);margin-top:8px}
-footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding:18px 0 40px}
+footer{color:var(--mute);font-size:13px;padding:0 0 40px}
 footer a{color:inherit}
 :root{interpolate-size:allow-keywords}
 .band.panel{padding:14px 0 22px}
@@ -108,7 +127,7 @@ footer a{color:inherit}
 .acc-b .field:first-child{margin-top:12px}
 .acc::details-content{block-size:0;overflow:hidden;transition:block-size .3s ease,content-visibility .3s allow-discrete}
 .acc[open]::details-content{block-size:auto}
-.sig{display:flex;align-items:center;justify-content:center;gap:14px;margin:26px 0 4px;color:light-dark(#0d4f7a,#9cc8e8)}
+.sig{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0 4px;color:light-dark(#0d4f7a,#9cc8e8)}
 .sig>div{text-align:center;line-height:1}
 .sig-by{display:block;font:500 13px Barlow,sans-serif;color:var(--mute);margin-bottom:2px}
 .sig-name{display:inline-block;font:400 44px/1 "Great Vibes",cursive;transform:rotate(-4deg);padding:0 6px}
@@ -116,7 +135,7 @@ footer a{color:inherit}
 .sig-wave{width:64px;height:14px;opacity:.7;flex:none}.sig-wave.flip{transform:scaleX(-1)}
 .opt{transition:border-color .3s,box-shadow .3s}.opt.best{box-shadow:0 6px 20px light-dark(rgba(13,79,122,.14),rgba(0,0,0,.4))}
 footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netlify's floating badge so the signature stays visible */
-@media (prefers-reduced-motion:reduce){.verdict,#boat,.opt,.chev,.acc::details-content{transition:none}.vtext,.wv,.bob,.pulse{animation:none}}
+@media (prefers-reduced-motion:reduce){.verdict,#boat,.opt,.chev,.acc::details-content{transition:none}dialog.sheet[open]{animation:none}.vtext,.wv,.bob,.pulse{animation:none}}
 </style>
 </head>
 <body>
@@ -193,32 +212,58 @@ footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netli
   <h2>Your routes</h2>
   <div class="opts" id="opts"><div class="opt"><p class="hint" style="margin:0">Set a starting point to compare the Princess with the Gondola Point ferry.</p></div></div>
   <div class="status" id="status"></div>
+  <p class="live"><span>Times follow the timetable. Closures, delays and one-boat days aren’t shown.</span> <a class="btn" href="https://511.gnb.ca/list/pois/ferryterminals?start=0&amp;length=25&amp;order%5Bi%5D=1&amp;order%5Bdir%5D=asc" target="_blank" rel="noopener">Live status on 511 ↗</a></p>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <h2 id="boardH">Next departures</h2>
   <table><thead><tr><th>Departs</th><th>From you</th><th class="r">Status</th></tr></thead><tbody id="board"></tbody></table>
+  <button type="button" class="more" id="moreDeps" aria-expanded="false" hidden>Show later sailings</button>
 </div></section>
 
-<section class="band panel"><div class="wrap">
-<details class="acc" id="optAcc">
-  <summary><span class="acc-t">Options</span><span class="acc-s" id="optSum">Arrive 5 min early · Remind 5 min before</span><svg class="chev" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
-  <div class="acc-b">
+<nav class="band panel" aria-label="More"><div class="wrap">
+  <div class="menu">
+    <button type="button" data-dlg="dlgOpt"><span class="acc-t">Options</span><span class="acc-s" id="optSum">Arrive 5 min early · Remind 5 min before</span><svg class="chev" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" data-dlg="dlgInfo"><span class="acc-t">Ferry info</span><span class="acc-s">Hours, island runs, Gondola Point</span><svg class="chev" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" data-dlg="dlgFb"><span class="acc-t">Send feedback</span><span class="acc-s">Questions, ideas or problems</span><svg class="chev" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" data-dlg="dlgAbout"><span class="acc-t">About and privacy</span><span class="acc-s">Who made this, what’s kept</span><svg class="chev" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+</div></nav>
+
+<dialog class="sheet" id="dlgOpt" aria-labelledby="dlgOptH"><div class="dlg-h"><h2 id="dlgOptH">Options</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div><div class="dlg-b">
   <div class="field">
     <label for="buf">Arrive at the landing this early</label>
-    <div class="row"><select id="buf"><option value="0">0 min</option><option value="2">2 min</option><option value="5" selected>5 min</option><option value="10">10 min</option><option value="15">15 min</option></select>
-    <span class="hint">The ferry holds 24 cars. Leave extra time at busy hours.</span></div>
+    <div class="row"><select id="buf"><option value="0">0 min</option><option value="2">2 min</option><option value="5" selected>5 min</option><option value="10">10 min</option><option value="15">15 min</option></select></div>
+    <div class="hint">The ferry holds 24 cars. Leave extra time at busy hours.</div>
   </div>
   <div class="field">
     <label for="lead">Leave-time reminders</label>
-    <div class="row"><select id="lead"><option value="0">At leave-by time</option><option value="5" selected>5 min before</option><option value="10">10 min before</option><option value="15">15 min before</option></select>
-    <span class="hint">Tap a bell on a departure, or <b>Remind me</b> above. You get a notification even when the app is closed. On iPhone, add the app to your Home Screen first.</span></div>
+    <div class="row"><select id="lead"><option value="0">At leave-by time</option><option value="5" selected>5 min before</option><option value="10">10 min before</option><option value="15">15 min before</option></select></div>
+    <div class="hint">Tap a bell on a departure, or <b>Remind me when to leave</b> at the top. Reminders arrive even when the app is closed. On iPhone, add the app to your Home Screen first.</div>
   </div>
-  </div>
-</details>
-<details class="acc fb" id="fbAcc">
-  <summary><span class="acc-t">Send feedback</span><span class="acc-s">Questions, ideas or problems</span><svg class="chev" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
-  <div class="acc-b">
+  <div class="row"><button type="button" class="pri" data-close>Done</button></div>
+</div></dialog>
+
+<dialog class="sheet" id="dlgInfo" aria-labelledby="dlgInfoH"><div class="dlg-h"><h2 id="dlgInfoH">Ferry info</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div><div class="dlg-b">
+  <h3>Peninsula Princess</h3>
+  <ul>
+    <li>Season: Apr 5, 2026 to Jan 2, 2027.</li>
+    <li>6:00 AM to 11:45 PM (Sundays from 8:00 AM).</li>
+    <li>Summerville departs on the hour and half hour. Millidgeville departs at quarter past and quarter to.</li>
+    <li>About 15 minutes across. From Jun 8 to Nov 15, some runs go to Kennebecasis Island instead.</li>
+  </ul>
+  <h3>Gondola Point ferry</h3>
+  <ul>
+    <li>Runs 24 hours, year round.</li>
+    <li>The app allows about 10 minutes of waiting plus a 5-minute crossing. When only one boat is running, the wait can be much longer.</li>
+  </ul>
+  <h3>What the app can’t see</h3>
+  <p>Weather, ice, breakdowns and one-boat days. Before you leave, check <a href="https://511.gnb.ca/list/pois/ferryterminals?start=0&amp;length=25&amp;order%5Bi%5D=1&amp;order%5Bdir%5D=asc" target="_blank" rel="noopener">511 ferry status</a>, call 511, or see <a href="https://www.gnb.ca/en/topic/driving-transportation/bridges-ferries/ferries.html" target="_blank" rel="noopener">gnb.ca ferries</a>.</p>
+  <h3>Where the data comes from</h3>
+  <p class="hint">Schedule: NB Department of Transportation and Infrastructure, 2026 seasonal ferry notice. Drive times: OpenStreetMap (OSRM), without live traffic. Address search: Nominatim.</p>
+</div></dialog>
+
+<dialog class="sheet" id="dlgFb" aria-labelledby="dlgFbH"><div class="dlg-h"><h2 id="dlgFbH">Send feedback</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div><div class="dlg-b">
     <!-- Netlify Forms: detected at deploy from this static markup. Submissions go to the Netlify dashboard
          and the owner's private email notification; no address is published on the site. -->
     <form name="feedback" id="fbForm" method="POST" data-netlify="true" netlify-honeypot="company" novalidate>
@@ -239,22 +284,28 @@ footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netli
       </div>
       <div class="row"><button type="submit" class="pri" id="fbSend">Send feedback</button><span class="hint" id="fbStatus" role="status" aria-live="polite"></span></div>
     </form>
-    <div class="fbDone" id="fbDone" hidden><b>Thank you!</b> Your message was sent. <button type="button" id="fbAgain">Send another</button></div>
-  </div>
-</details>
-</div></section>
+    <div class="fbDone" id="fbDone" hidden><p><b>Thank you!</b> Your message was sent.</p><div class="row"><button type="button" class="pri" data-close>Close</button><button type="button" id="fbAgain">Send another</button></div></div>
+</div></dialog>
+
+<dialog class="sheet" id="dlgAbout" aria-labelledby="dlgAboutH"><div class="dlg-h"><h2 id="dlgAboutH">About and privacy</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div><div class="dlg-b">
+  <p>Made by Victoria for family, friends and neighbours. It isn’t an official service and isn’t affiliated with the Government of New Brunswick.</p>
+  <h3>Your privacy</h3>
+  <ul>
+    <li>Your location isn’t stored or shared. It’s only sent as map coordinates to OpenStreetMap’s free routing service to work out drive times.</li>
+    <li>Reminders keep just the notification time and text until they’re sent.</li>
+    <li>Feedback goes only to the app’s maker.</li>
+  </ul>
+  <div class="row"><button type="button" data-dlg="dlgFb">Send feedback</button></div>
+</div></dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <footer><div class="wrap">
-  <p>Schedule from the NB Department of Transportation and Infrastructure's 2026 seasonal ferry notice. Service runs Apr 5, 2026 to Jan 2, 2027, 6:00 AM to 11:45 PM (Sundays from 8:00 AM). Summerville departs on the hour and half hour; Millidgeville departs at quarter past and quarter to. From Jun 8 to Nov 15, some runs go to Kennebecasis Island instead. The crossing takes about 15 minutes.</p>
-  <p>The Gondola Point ferry runs 24 hours, year round. The wait there is an estimate of about 10 minutes, plus a 5-minute crossing.</p>
-  <p class="status511"><a class="btn" href="https://511.gnb.ca/list/pois/ferryterminals?start=0&amp;length=25&amp;order%5Bi%5D=1&amp;order%5Bdir%5D=asc" target="_blank" rel="noopener">Check live ferry status on 511 ↗</a></p>
-  <p>Weather, ice and breakdowns can stop service, and Gondola Point sometimes runs only one boat. This app follows the timetable and doesn't know about these. Before you leave, check <a href="https://511.gnb.ca/list/pois/ferryterminals?start=0&amp;length=25&amp;order%5Bi%5D=1&amp;order%5Bdir%5D=asc" target="_blank" rel="noopener">511 ferry status</a>, call 511, or see <a href="https://www.gnb.ca/en/topic/driving-transportation/bridges-ferries/ferries.html">gnb.ca ferries</a>. Drive times come from OpenStreetMap (OSRM) and don't include live traffic. Address search uses Nominatim.</p>
-  <p class="about"><b>About and privacy.</b> Made by Victoria for family, friends and neighbours. It isn’t an official service and isn’t affiliated with the Government of New Brunswick. Your location isn’t stored or shared. It’s only sent as map coordinates to OpenStreetMap’s free routing service to work out drive times. Reminders keep just the notification time and text until they’re sent. Feedback goes only to the app’s maker. Questions? Use <b>Send feedback</b> above.</p>
   <div class="sig" aria-label="Designed by Victoria">
     <svg class="sig-wave" viewBox="0 0 120 16" aria-hidden="true"><path d="M2 9 q10-7 20 0 t20 0 t20 0 t20 0 t20 0 t16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     <div><span class="sig-by">designed by</span><span class="sig-name">Victoria</span></div>
     <svg class="sig-wave flip" viewBox="0 0 120 16" aria-hidden="true"><path d="M2 9 q10-7 20 0 t20 0 t20 0 t20 0 t20 0 t16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
   </div>
+  <p class="fine">Not an official Government of New Brunswick service.</p>
 </div></footer>
 
 <script>
@@ -270,6 +321,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('pfp.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pfp.'+k,JSON.stringify(v))}catch(e){}}};
 
+const BOARD_SHORT=5;let boardAll=false;
 let origin=store.get('origin',null), dest=store.get('dest',null), routes=null, routing=false;
 $('buf').value=String(store.get('buf',5));
 
@@ -449,7 +501,9 @@ function render(){
     <div class="t">${o.arr&&isFinite(o.arr)?'Arrive '+tm(o.arr):'Not available'}</div><div class="hint">${o.arr&&isFinite(o.arr)?dur((o.arr-now)/6e4)+' from now':''}</div>
     <ul>${o.steps.map(s=>'<li>'+esc(s)+'</li>').join('')}</ul></div>`).join('');
   // board
-  $('board').innerHTML=deps.filter(t=>t>=now-6e4).slice(0,10).map(t=>{const lb=t-drive*1e3-buf*6e4, ok=lb>=now;
+  const soon=deps.filter(t=>t>=now-6e4),mb=$('moreDeps');
+  mb.hidden=soon.length<=BOARD_SHORT;mb.textContent=boardAll?'Show fewer sailings':'Show later sailings';mb.setAttribute('aria-expanded',boardAll);
+  $('board').innerHTML=soon.slice(0,boardAll?12:BOARD_SHORT).map(t=>{const lb=t-drive*1e3-buf*6e4, ok=lb>=now;
     return `<tr class="${ok?(t===catchT?'first':''):'gone'}"><td class="tm">${tm(t)}</td><td>${ok?'Leave by '+tm(lb)+' <span class="hint">('+dur((lb-now)/6e4)+')</span>':'Too soon'}</td>
     <td class="r"><span class="pill ${ok?'y':'n'}">${ok?'Can make':'Will miss'}</span>${ok&&lb>now+60e3?`<button type="button" class="bell${remFor(t)?' on':''}" data-t="${t}" aria-pressed="${!!remFor(t)}" aria-label="${remFor(t)?'Cancel reminder':'Remind me'} for the ${tm(t)} ferry"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.3 15.4A1 1 0 0 0 5.2 17h13.6a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6Zm-2.4 15.5a2.5 2.5 0 0 0 4.8 0Z" fill="currentColor"/></svg></button>`:''}</td></tr>`}).join('')||'<tr><td colspan="3" class="hint">No scheduled sailings soon.</td></tr>';
 }
@@ -468,7 +522,7 @@ function sums(){
   $('optSum').innerHTML=nw('Arrive '+b+' min early')+' · '+nw('Remind '+(l?l+' min before':'at leave-by time'));
 }
 const openTrip=()=>{$('tripAcc').open=true}; // opened for the person (not remembered)
-for(const id of ['tripAcc','optAcc']){const d=$(id);d.open=!!store.get(id,false);
+for(const id of ['tripAcc']){const d=$(id);d.open=!!store.get(id,false);
   d.querySelector('summary').addEventListener('click',()=>setTimeout(()=>store.set(id,d.open),0))}
 
 // ---- location ----
@@ -533,6 +587,21 @@ $('fbForm').addEventListener('submit',async e=>{
   finally{$('fbSend').disabled=false}
 });
 $('fbAgain').onclick=()=>{$('fbDone').hidden=true;$('fbForm').hidden=false;$('fbMsg').focus()};
+// ---- pop-up panels (Options, Ferry info, Feedback, About) ----
+function openDlg(id){const d=$(id);if(!d||d.open)return;
+  const cur=document.querySelector('dialog[open]');
+  if(cur){cur.dataset.swap='1';cur.close()} // swap panels without stacking history
+  else history.pushState({dlg:id},'');
+  if(cur)history.replaceState({dlg:id},'');
+  d.showModal();d.querySelector('.dlg-b').scrollTop=0}
+for(const d of document.querySelectorAll('dialog.sheet')){
+  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()});
+  d.addEventListener('close',()=>{if(d.dataset.swap){delete d.dataset.swap;return}
+    if(history.state&&history.state.dlg)history.back()})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dlg]');if(b)openDlg(b.dataset.dlg)});
+addEventListener('popstate',()=>{const d=document.querySelector('dialog[open]');if(d)d.close()});
+$('dlgFb').addEventListener('close',()=>{if(!$('fbDone').hidden){$('fbDone').hidden=true;$('fbForm').hidden=false}});
+$('moreDeps').onclick=()=>{boardAll=!boardAll;render()};
 $('netRetry').onclick=()=>{routes=null;route()};
 $('remBtn').onclick=()=>{if(plan&&plan.target)addRem(plan.target)};
 $('board').onclick=e=>{const b=e.target.closest('.bell');if(!b)return;const t=+b.dataset.t;remFor(t)?cancelRem(t):addRem(t)};
