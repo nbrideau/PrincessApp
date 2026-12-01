@@ -86,7 +86,10 @@ dialog.sheet::backdrop{background:rgba(5,15,22,.55)}
 @keyframes pop{from{opacity:0;transform:translateY(16px)}}
 @media (max-width:640px){dialog.sheet{width:100%;max-width:100%;margin:auto 0 0;border-radius:18px 18px 0 0;max-height:90dvh}}
 .dlg-h{display:flex;align-items:center;gap:12px;padding:14px 12px 10px;border-bottom:1px solid var(--line)}.dlg-h::before{content:"";width:44px;flex:none}.dlg-h h2{flex:1;margin:0}
-.x{width:44px;padding:0;font-size:18px;background:transparent;border-color:transparent}
+.x,.bk{width:44px;padding:0;font-size:18px;background:transparent;border-color:transparent;flex:none}.bk{display:none;place-items:center}
+/* Ferry info and feedback are full-screen pages on phones: room to read, and the form stays put when the keyboard opens. */
+@media (max-width:640px){dialog.sheet.full{width:100%;height:100dvh;max-height:100dvh;margin:0;border-radius:0;box-shadow:none}
+  .full .dlg-h{padding-top:calc(10px + env(safe-area-inset-top))}.full .dlg-h::before{display:none}.full .bk{display:grid}.full .x{visibility:hidden}}
 .dlg-b{overflow:auto;padding:16px 20px calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain}
 .dlg-b h3{font:700 19px/1.1 "Barlow Condensed",sans-serif;margin:18px 0 6px;text-align:center}.dlg-b h3:first-child{margin-top:0}
 .dlg-b ul{margin:0;padding-left:20px}.dlg-b li+li{margin-top:4px}.dlg-b p{margin:0 0 10px}.dlg-b a{color:inherit}
@@ -247,7 +250,7 @@ footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netli
   <div class="row"><button type="button" class="pri" data-close>Done</button></div>
 </div></dialog>
 
-<dialog class="sheet" id="dlgInfo" aria-labelledby="dlgInfoH"><div class="dlg-h"><h2 id="dlgInfoH">Ferry info</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div><div class="dlg-b">
+<dialog class="sheet full" id="dlgInfo" aria-labelledby="dlgInfoH"><div class="dlg-h"><button type="button" class="bk" data-close aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="dlgInfoH">Ferry info</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div><div class="dlg-b">
   <h3>Peninsula Princess</h3>
   <ul>
     <li>Season: Apr 5, 2026 to Jan 2, 2027.</li>
@@ -266,7 +269,7 @@ footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netli
   <p class="hint">Schedule: NB Department of Transportation and Infrastructure, 2026 seasonal ferry notice. Drive times: OpenStreetMap (OSRM), without live traffic. Address search: Nominatim.</p>
 </div></dialog>
 
-<dialog class="sheet" id="dlgFb" aria-labelledby="dlgFbH"><div class="dlg-h"><h2 id="dlgFbH">Send feedback</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div><div class="dlg-b">
+<dialog class="sheet full" id="dlgFb" aria-labelledby="dlgFbH"><div class="dlg-h"><button type="button" class="bk" data-close aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="dlgFbH">Send feedback</h2><button type="button" class="x" data-close aria-label="Close">✕</button></div><div class="dlg-b">
     <!-- Netlify Forms: detected at deploy from this static markup. Submissions go to the Netlify dashboard
          and the owner's private email notification; no address is published on the site. -->
     <form name="feedback" id="fbForm" method="POST" data-netlify="true" netlify-honeypot="company" novalidate>
@@ -598,7 +601,7 @@ function openDlg(id){const d=$(id);if(!d||d.open)return;
   if(cur)history.replaceState({dlg:id},'');
   d.showModal();d.querySelector('.dlg-b').scrollTop=0}
 for(const d of document.querySelectorAll('dialog.sheet')){
-  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()});
+  d.addEventListener('click',e=>{if(e.target.closest('[data-close]')||(e.target===d&&!(d.id==='dlgFb'&&$('fbMsg').value.trim())))d.close()});
   d.addEventListener('close',()=>{if(d.dataset.swap){delete d.dataset.swap;return}
     if(history.state&&history.state.dlg)history.back()})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dlg]');if(b)openDlg(b.dataset.dlg)});
