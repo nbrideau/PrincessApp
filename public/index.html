@@ -361,7 +361,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const store={get(k,d){try{const v=localStorage.getItem('pfp.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pfp.'+k,JSON.stringify(v))}catch(e){}}};
 // Bump APP_VERSION with each release. List only usable features and noticeable fixes in What's new (dlgNew);
 // the one-time update note shows only when that panel has an entry for APP_VERSION.
-const APP_VERSION='1.6.0';
+const APP_VERSION='1.6.1';
 {let returning=false;try{returning=Object.keys(localStorage).some(k=>k.startsWith('pfp.'))}catch(e){}
  const seen=store.get('seenVer',null);
  for(const el of document.querySelectorAll('.appVer'))el.textContent=APP_VERSION;

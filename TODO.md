@@ -1,6 +1,6 @@
 # TODO
 
-Last tidied 2026-11-30. Live version: **v1.6.0** (deployed 2026-11-30). Netlify plan upgraded on 2026-11-30, so deploy credits are no longer tight.
+Last tidied 2026-11-30. Live version: **v1.6.1** (deployed 2026-11-30). Netlify plan upgraded on 2026-11-30, so deploy credits are no longer tight.
 
 ## At a glance
 
@@ -13,11 +13,11 @@ Last tidied 2026-11-30. Live version: **v1.6.0** (deployed 2026-11-30). Netlify 
 | Spring 2027 schedule | 3 | Until GNB's spring notice |
 | Ideas | 8 ideas, each split into steps | No |
 
-Deploys are still **batched** and only happen when the owner asks. Each production deploy bumps `VERSION` in `public/sw.js` (now `pfp-v12`) and the `package.json` version (now 1.6.0) once for the whole batch. It also sets `APP_VERSION` in `public/index.html` and adds a plain-language entry to the **What’s new** panel (`dlgNew`), which users see after an update. List only new features users can use and bug fixes they'd notice, never layout or spacing tweaks; if a release has none, skip its entry.
+Deploys are still **batched** and only happen when the owner asks. Each production deploy bumps `VERSION` in `public/sw.js` (now `pfp-v13`) and the `package.json` version (now 1.6.1) once for the whole batch. It also sets `APP_VERSION` in `public/index.html` and adds a plain-language entry to the **What’s new** panel (`dlgNew`), which users see after an update. List only new features users can use and bug fixes they'd notice, never layout or spacing tweaks; if a release has none, skip its entry.
 
 ## 1. Deploy what's queued
 
-Nothing queued. v1.6.0 (version number, What’s new page, one-time update note) went live on 2026-11-30.
+Nothing queued. v1.6.1 (What’s new trimmed to usable features and fixes) went live on 2026-11-30.
 
 ## 2. Waiting on someone else
 

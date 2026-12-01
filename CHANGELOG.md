@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1 (2026-11-30)
+
+- **What's new** now lists only features you can use and fixes you'd notice, not layout tweaks. The "Updated to version …" note appears only when a release has something listed there, so this release doesn't show it.
+
 ## 1.6.0 (2026-11-30)
 
 - The version number now shows in the footer and in **About and privacy**, each with a **What's new** link.
