@@ -50,7 +50,7 @@ Source details: README, "511 NB data for future features". Human page: [511 NB f
 
 ## 4. Feature 2: Gondola Point camera snapshot
 
-A **See the line** button that pops up the latest 511 camera image. **Built on branch `feature/gondola-camera` (not merged, not deployed)** so it can be dropped if 511 says no. Merge into `main` only once 511 agrees. Still image: `https://511.gnb.ca/map/Cctv/66` (camera site 57), refreshes every 15 s, timestamp burned in. [Camera page](https://511.gnb.ca/cctv?start=0&length=10&order%5Bi%5D=1&order%5Bdir%5D=asc&search=Gondola+Point).
+A **See the line** button that pops up the latest 511 camera image. **Built on branch `feature/gondola-camera` (not merged, not deployed)** so it can be dropped if 511 says no. Merge into `main` only once 511 agrees. Tested locally in the browser on 2026-11-30 (works). Still image: `https://511.gnb.ca/map/Cctv/66` (camera site 57), refreshes every 15 s, timestamp burned in. [Camera page](https://511.gnb.ca/cctv?start=0&length=10&order%5Bi%5D=1&order%5Bdir%5D=asc&search=Gondola+Point).
 
 ### Prep (can start now, local only)
 
