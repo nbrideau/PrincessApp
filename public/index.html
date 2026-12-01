@@ -21,7 +21,7 @@
    COLOUR and TYPE: river blue field, white, hull red for "miss"; Barlow Condensed for times.
    LAYOUT: one column, verdict first, options, board, settings. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1720);--ink:light-dark(#10202c,#e8eef2);--mute:light-dark(#5a6b78,#9fb0bd);
---line:light-dark(#dfe6eb,#22343f);--card:light-dark(#f4f7f9,#11222d);--blue:#0d4f7a;--red:#c8322a;--ok:#0d4f7a}
+--line:light-dark(#dfe6eb,#22343f);--card:light-dark(#f4f7f9,#11222d);--blue:#0d4f7a;--red:#a8463c;--sep:light-dark(#e9eef2,#050d13);--ok:#0d4f7a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -30,7 +30,7 @@ header{background:var(--blue);color:#fff;padding:calc(14px + env(safe-area-inset
 header .wrap{display:flex;align-items:center;justify-content:center;gap:12px;text-align:center}header img{width:40px;height:40px;border-radius:10px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 header h1{font:700 30px/1.05 "Barlow Condensed",sans-serif;margin:0}
 header p{margin:2px 0 0;opacity:.85;font-size:15px}
-.verdict{color:#fff;background:var(--blue);padding:18px 0 22px;transition:background .5s;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+.verdict{color:#fff;background:var(--blue);padding:18px 0 22px;border-radius:0 0 10px 10px;transition:background .5s;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
 .vgrid{display:grid;gap:14px;align-items:center}@media(min-width:640px){.vgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
 .vtext{animation:rise .45s ease-out}@keyframes rise{from{opacity:0;transform:translateY(6px)}}
 .count{display:inline-flex;align-items:baseline;gap:8px;margin:2px 0 10px;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.16);font:600 16px Barlow,sans-serif}
@@ -58,7 +58,9 @@ header p{margin:2px 0 0;opacity:.85;font-size:15px}
 /* Verdict reads as one centred block: label, then sailing time with the leave-in countdown beside it. */
 .vtext{text-align:center}.vtext .sub,.vtext .net{margin-inline:auto}.rrow{justify-content:center}
 .trow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 16px;margin:6px 0 10px}.trow .big,.trow .count{margin:0}
-.band{padding:22px 0}
+.band{padding:24px 0 26px}
+/* A full-width tinted strip marks where one area ends and the next begins. */
+.band.sec{border-top:10px solid var(--sep)}
 h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 12px;text-align:center}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 button,.btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
@@ -72,7 +74,7 @@ textarea:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
 .dlg-b form input[type=text],.dlg-b form input[type=email]{width:100%}
 .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .fbDone{font-size:17px}.fbDone[hidden]{display:none}
-.live{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 0;color:var(--mute);font-size:14px;line-height:1.35}.live span{flex:1 1 220px}
+.live{display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px 0 0;color:var(--mute);font-size:14px;line-height:1.35;text-align:center}
 .live .btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink);border-color:var(--blue);flex:none}
 .more{margin-top:10px;width:100%;background:transparent;color:light-dark(#0d4f7a,#9cc8e8);border-style:dashed}
 /* The menu reuses the accordion bar look: title left, one-line summary right. */
@@ -116,11 +118,11 @@ tr.gone td{color:var(--mute)}tr.gone td.tm{text-decoration:line-through}
 tr.first td.tm{color:var(--blue)}
 .pill{display:inline-block;font-size:14px;font-weight:600;border-radius:99px;padding:2px 10px;white-space:nowrap}
 .pill.y{background:light-dark(#dbe9f3,#123a55);color:light-dark(#0d4f7a,#cfe6f7)}.pill.n{background:light-dark(#f8dedc,#4a1d1a);color:light-dark(#a3241d,#ffd2cd)}
-.status{font-size:14px;color:var(--mute);margin-top:8px}
-footer{color:var(--mute);font-size:13px;padding:0 0 40px}
+.status{font-size:14px;color:var(--mute);margin-top:8px;text-align:center}
+footer{color:var(--mute);font-size:13px;padding:6px 0 40px;border-top:10px solid var(--sep)}
 footer a{color:inherit}
 :root{interpolate-size:allow-keywords}
-.band.panel{padding:14px 0 22px}
+.band.panel{padding:14px 0 20px}
 .acc{border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .acc summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px 8px 16px;cursor:pointer;border-radius:14px}
 .acc summary::-webkit-details-marker{display:none}
@@ -214,20 +216,20 @@ footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* clears Netli
 </details>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap">
+<section class="band sec"><div class="wrap">
   <h2>Your routes</h2>
   <div class="opts" id="opts"><div class="opt"><p class="hint" style="margin:0">Set a starting point to compare the Princess with the Gondola Point ferry.</p></div></div>
   <div class="status" id="status"></div>
   <p class="live"><span>Times follow the timetable. Closures, delays and one-boat days aren’t shown.</span> <a class="btn" href="https://511.gnb.ca/list/pois/ferryterminals?start=0&amp;length=25&amp;order%5Bi%5D=1&amp;order%5Bdir%5D=asc" target="_blank" rel="noopener">Live status on 511 ↗</a></p>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap">
+<section class="band sec"><div class="wrap">
   <h2 id="boardH">Next departures</h2>
   <table><thead><tr><th>Departs</th><th>From you</th><th class="r">Status</th></tr></thead><tbody id="board"></tbody></table>
   <button type="button" class="more" id="moreDeps" aria-expanded="false" hidden>Show later sailings</button>
 </div></section>
 
-<nav class="band panel" aria-label="More"><div class="wrap">
+<nav class="band sec" aria-label="More"><div class="wrap">
   <div class="menu">
     <button type="button" data-dlg="dlgOpt"><span class="acc-t">Options</span><span class="acc-s" id="optSum">Arrive 5 min early · Remind 5 min before</span><svg class="chev" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button type="button" data-dlg="dlgInfo"><span class="acc-t">Ferry info</span><span class="acc-s">Hours, island runs, Gondola Point</span><svg class="chev" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
