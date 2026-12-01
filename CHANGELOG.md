@@ -4,8 +4,7 @@
 
 - Tidier layout. The walls of text at the bottom are gone. A short menu (**Options**, **Ferry info**, **Send feedback**, **About and privacy**) opens each one as its own panel: a bottom sheet on phones, closed with ✕, a tap outside, Escape or the phone's Back button. Options and feedback are no longer drop-downs.
 - **Next departures** shows the next 5 sailings, with **Show later sailings** for more.
-- A one-line timetable caution and a **Live status on 511** button now sit right under **Your routes**, where you choose a route.
-- Footer: a **Check live ferry status on 511** button linking to the 511 NB ferry terminals list, and a note that Gondola Point sometimes runs only one boat, which the app can't see yet.
+- A **Live status on 511** button, linking to the 511 NB ferry terminals list, now sits right under **Your routes** with a one-line note that the app follows the timetable and can't see closures, delays or days when Gondola Point runs only one boat.
 
 ## 1.4.0 (2026-11-30)
 
