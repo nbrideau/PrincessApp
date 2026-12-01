@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0 (2026-11-30)
+
+- The version number now shows in the footer and in **About and privacy**, each with a **What's new** link.
+- New **What's new** page (full screen on phones) listing recent changes in plain language.
+- The first time someone opens the app after an update, a short "Updated to version …" note appears at the bottom for about 12 seconds, with a **What's new** link. New visitors don't see it.
+- Notes at the bottom of the screen are no longer squeezed to half the screen width.
+
 ## 1.5.1 (2026-11-30)
 
 - The ferry map is about 50% taller, so the crossing and the boat's position are easier to read. Labels and the boat stay the same size, and on short screens (a phone turned sideways) the map shrinks so it never pushes the answer off the screen.
