@@ -9,7 +9,6 @@ Last tidied 2026-11-30. Live version: **v1.6.1** (deployed 2026-11-30). Netlify 
 | Deploy what’s queued | 0 | Nothing queued |
 | Live ferry status from 511 (feature 1) | 4 prep, 5 after reply | Mostly on the 511 reply |
 | Gondola Point camera (feature 2) | Built on branch `feature/gondola-camera`; phone test left | On the 511 reply to merge |
-| GitHub backup | 3 | On the GitHub account fix |
 | Spring 2027 schedule | 3 | Until GNB's spring notice |
 | Ideas | 8 ideas, each split into steps | No |
 
@@ -22,10 +21,6 @@ Nothing queued. v1.6.1 (What’s new trimmed to usable features and fixes) went 
 ## 2. Waiting on someone else
 
 - [ ] **511 NB reply** about reusing the Gondola Point camera image and ferry status. Submitted 2026-11-30 through the 511 contact form (see `docs/correspondence/`). Check for a reply; if nothing by mid-December, send a short follow-up.
-- [ ] **GitHub account fixed** (owner will say). Then:
-  - [ ] Create a private GitHub repo.
-  - [ ] Add it as `origin` and push `main` with all tags.
-  - [ ] Check that `.netlify/` and any secrets are not in the repo.
 
 ## 3. Feature 1: live ferry status from 511
 
@@ -133,7 +128,7 @@ Useful now: Netlify's spam filter flags real feedback.
 
 - [x] v1.0–1.4 (2026-11-29/30): planner, Gondola Point comparison, installable app, push reminders, river scene, auto-location, Trip planner and Options panels, gentler use of the OpenStreetMap services, once-per-open checks, Send feedback form (tested working), About and privacy note. See `CHANGELOG.md`.
 - [x] Reminders tested end to end on a real phone (2026-11-29).
-- [x] Local git repo (`main`, tagged releases `v1.1.1` to `v1.4.0`).
+- [x] Public GitHub repo https://github.com/nbrideau/PrincessApp (2026-12-05): all branches and release tags pushed, history checked for secrets, commit author email hidden.
 - [x] Android phone testing over wireless debugging (see README, "Testing on an Android phone").
 - [x] Ready-to-share community posts in `docs/announcements/`.
 - [x] 511 data research and permission request (2026-11-30).
